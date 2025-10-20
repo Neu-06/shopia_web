@@ -5,7 +5,7 @@ import tailwindcss from "@tailwindcss/vite";
 
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => {
-  const env = loadEnv(mode, process.cwd(), '');
+  const env = loadEnv(mode, process.cwd(), "");
   const backendUrl = env.VITE_API_BASE || "http://localhost:8000";
   return {
     plugins: [react(), tailwindcss()],
@@ -18,6 +18,12 @@ export default defineConfig(({ mode }) => {
           secure: false,
         },
       },
+    },
+    build: {
+      sourcemap: true,
+    },
+    define: {
+      global: "globalThis",
     },
   };
 });
