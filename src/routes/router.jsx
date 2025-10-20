@@ -1,10 +1,9 @@
 import React from "react";
-import {
-  createBrowserRouter,
-} from "react-router-dom";
+import { createBrowserRouter } from "react-router-dom";
 
 import MainLayout from "../layouts/ecommerceLayout.jsx";
 import AdminLayout from "../layouts/AdminLayout.jsx";
+import ClienteLayout from "../layouts/clienteLayout.jsx";
 
 import Home from "../pages/Home.jsx";
 import Login from "../pages/Login.jsx";
@@ -26,9 +25,13 @@ import ClientesPage from "../pages/dashboard/clientes/index.jsx";
 import ClienteCreatePage from "../pages/dashboard/clientes/create.jsx";
 import ClienteEditPage from "../pages/dashboard/clientes/edit.jsx";
 
+//############cliente routes
+import PerfilPage from "../pages/ecommerce/cliente/perfil.jsx";
+import NotificacionPage from "../pages/ecommerce/cliente/Notificaciones.jsx";
+import ComprasPage from "../pages/ecommerce/cliente/Compras.jsx";
+
 import ErrorBoundaryPage from "../pages/ErrorBoundaryPage.jsx";
 import ProtectedRoute from "../components/routing/ProtectedRoute.jsx";
-
 
 const router = createBrowserRouter([
   {
@@ -39,12 +42,12 @@ const router = createBrowserRouter([
       { index: true, element: <Home /> },
       { path: "login", element: <Login /> },
       { path: "register", element: <Register /> },
-    ]
+    ],
   },
   {
     path: "/dashboard",
     element: (
-      <ProtectedRoute roles={['admin', 'administrador']}>
+      <ProtectedRoute roles={["admin", "administrador"]}>
         <AdminLayout />
       </ProtectedRoute>
     ),
@@ -65,13 +68,27 @@ const router = createBrowserRouter([
       { path: "clientes", element: <ClientesPage /> },
       { path: "clientes/create", element: <ClienteCreatePage /> },
       { path: "clientes/edit/:id", element: <ClienteEditPage /> },
-    ]
+    ],
+  },
+  {
+    path: "/cliente",
+    element: (
+      <ProtectedRoute roles={["cliente"]}>
+        <ClienteLayout />
+      </ProtectedRoute>
+    ),
+    errorElement: <ErrorBoundaryPage />,
+    children: [
+      { path: "perfil", element: <PerfilPage /> },
+      { path: "notificaciones", element: <NotificacionPage /> },
+      { path: "compras", element: <ComprasPage /> },
+    ],
   },
   {
     path: "/recuperar-password",
-    element: <RecuperarPassword />
+    element: <RecuperarPassword />,
   },
-  { path: "*", element: <ErrorBoundaryPage /> }
+  { path: "*", element: <ErrorBoundaryPage /> },
 ]);
 
 export { router };
