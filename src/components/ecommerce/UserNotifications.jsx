@@ -25,7 +25,7 @@ export default function UserNotifications() {
 
   const marcarLeida = async (notificacionId) => {
     try {
-      await api.post(`/api/usuarios/cuenta/mis-notificaciones/${notificacionId}/marcar_leida/`, {
+      await api.post(`/api/cuenta/mis-notificaciones/${notificacionId}/marcar_leida/`, {
         plataforma: 'web'
       });
       
@@ -38,20 +38,6 @@ export default function UserNotifications() {
       );
     } catch (error) {
       console.error('Error al marcar notificación como leída:', error);
-    }
-  };
-
-  const marcarTodasLeidas = async () => {
-    try {
-      await api.post("/api/usuarios/cuenta/mis-notificaciones/marcar_todas_leidas/", {
-        plataforma: 'web'
-      });
-      
-      setNotificaciones(prev => 
-        prev.map(notif => ({ ...notif, leida: true, fecha_lectura: new Date().toISOString() }))
-      );
-    } catch (error) {
-      console.error('Error al marcar todas como leídas:', error);
     }
   };
 
@@ -84,18 +70,6 @@ export default function UserNotifications() {
               {noLeidasCount > 0 ? `Tienes ${noLeidasCount} notificaciones sin leer` : "Todas las notificaciones están al día"}
             </p>
           </div>
-          
-          {noLeidasCount > 0 && (
-            <button
-              onClick={marcarTodasLeidas}
-              className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-lg transition-colors flex items-center gap-2"
-            >
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-              </svg>
-              Marcar todas como leídas
-            </button>
-          )}
         </div>
 
         {/* Filtros */}

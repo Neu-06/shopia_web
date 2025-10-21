@@ -82,7 +82,9 @@ export default function UserMenu({ user, onLogout, className = "" }) {
               icon={<BellIcon />}
               text="Notificaciones"
               onClick={() => { setIsOpen(false); navigate("/cliente/notificaciones"); }}
-              badge="3"
+              badge={
+                <span className="inline-block w-2 h-2 bg-red-500 rounded-full"></span>
+              }
             />
           </div>
 
@@ -109,10 +111,10 @@ function MenuItem({ icon, text, href, badge, onClick }) {
     <Component
       href={href}
       onClick={onClick}
-      className="w-full flex items-center gap-3 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 transition-colors duration-200"
+      className="w-full flex items-center gap-3 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 transition-colors duration-200 justify-start text-left"
     >
       <span className="text-gray-400">{icon}</span>
-      <span className="flex-1">{text}</span>
+      <span className="flex-1 text-left">{text}</span>
       {badge && (
         <span className="bg-red-500 text-white text-xs rounded-full px-2 py-0.5 min-w-[20px] text-center">
           {badge}
@@ -146,3 +148,108 @@ const LogoutIcon = () => (
     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
   </svg>
 );
+
+export function UserProfile({ user, onUpdate }) {
+  const [edit, setEdit] = useState(false);
+  const [formData, setFormData] = useState({
+    nombre: user.nombre || '',
+    apellido: user.apellido || '',
+    correo: user.correo || '',
+  });
+
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setFormData((prev) => ({ ...prev, [name]: value }));
+  };
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    onUpdate(formData);
+    setEdit(false);
+  };
+
+  return (
+    <div className="p-4 rounded-lg bg-white shadow-md">
+      <h2 className="text-lg font-semibold mb-4">Perfil de Usuario</h2>
+      {!edit ? (
+        <div>
+          <p className="text-gray-700">
+            <strong>Nombre:</strong> {user.nombre}
+          </p>
+          <p className="text-gray-700">
+            <strong>Apellido:</strong> {user.apellido}
+          </p>
+          <p className="text-gray-700">
+            <strong>Correo:</strong> {user.correo}
+          </p>
+          <button
+            type="button"
+            onClick={() => setEdit(true)}
+            className="mt-4 px-4 py-2 bg-blue-600 text-white rounded-md shadow hover:bg-blue-700 transition-colors duration-200"
+          >
+            Editar Perfil
+          </button>
+        </div>
+      ) : (
+        <form onSubmit={handleSubmit}>
+          <div className="grid grid-cols-1 gap-4">
+            <div>
+              <label className="block text-sm font-medium text-gray-700">
+                Nombre
+              </label>
+              <input
+                type="text"
+                name="nombre"
+                value={formData.nombre}
+                onChange={handleChange}
+                className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                required
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700">
+                Apellido
+              </label>
+              <input
+                type="text"
+                name="apellido"
+                value={formData.apellido}
+                onChange={handleChange}
+                className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                required
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700">
+                Correo
+              </label>
+              <input
+                type="email"
+                name="correo"
+                value={formData.correo}
+                onChange={handleChange}
+                className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                required
+              />
+            </div>
+          </div>
+          <div className="mt-4 flex gap-2">
+            <button
+              type="submit"
+              className="flex-1 px-4 py-2 bg-green-600 text-white rounded-md shadow hover:bg-green-700 transition-colors duration-200"
+            >
+              Guardar Cambios
+            </button>
+            <button
+              type="button"
+              onClick={() => setEdit(false)}
+              className="flex-1 px-4 py-2 bg-red-600 text-white rounded-md shadow hover:bg-red-700 transition-colors duration-200"
+            >
+              Cancelar
+            </button>
+          </div>
+        </form>
+      )}
+    </div>
+  );
+}
