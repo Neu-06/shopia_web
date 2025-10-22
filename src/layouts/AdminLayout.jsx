@@ -159,7 +159,7 @@ export default function AdminLayout() {
               onClick={handleLogout}
               className="w-full px-4 py-3 rounded-xl text-sm font-medium bg-red-500/90 text-white hover:bg-red-600 transition-all duration-200 shadow-md hover:shadow-lg"
             >
-              🚪 Cerrar Sesión
+              Cerrar Sesión
             </button>
             <div className="text-[11px] text-blue-300 pt-1 text-center select-none">
               © {new Date().getFullYear()} Shopia - Ecommerce IA

@@ -15,16 +15,16 @@ export default function NotificacionesPage() {
   function cargar() {
     setLoading(true);
     setError("");
-    
-    const endpoint = vistaModoLeidas 
-      ? "/api/cuenta/notificacionesleida/" 
+
+    const endpoint = vistaModoLeidas
+      ? "/api/cuenta/notificacionesleida/"
       : "/api/cuenta/notificaciones/";
-    
+
     api.get(endpoint)
       .then((data) => {
         if (vistaModoLeidas) {
-          // Si es vista de leídas, procesamos diferente
-          setNotificaciones(Array.isArray(data.lecturas) ? data.lecturas : []);
+          // Aquí el backend devuelve un array directamente
+          setNotificaciones(Array.isArray(data) ? data : []);
         } else {
           setNotificaciones(Array.isArray(data) ? data : []);
         }
