@@ -14,6 +14,13 @@ const menu = [
       { nombre: "Notificaciones", ruta: "/dashboard/notificaciones" },
     ],
   },
+  {
+    grupo:"Gestion de Productos",
+    icono:"🧐",
+    opciones:[
+      {nombre:"Categorias", ruta:"categorias"}
+    ]
+  },
 ];
 
 export default function AdminLayout() {

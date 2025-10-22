@@ -29,6 +29,13 @@ import ClienteEditPage from "../pages/dashboard/clientes/edit.jsx";
 import ErrorBoundaryPage from "../pages/ErrorBoundaryPage.jsx";
 import ProtectedRoute from "../components/routing/ProtectedRoute.jsx";
 
+//import ProductoCreatePage from "../pages/dashboard/productos/create.jsx";
+//import ProductoEditPage from "../pages/dashboard/productos/edit.jsx";
+//import ProductosDashboard from "../components/dashboard/ProductosForm.jsx";
+
+import CategoriaCreatePage from "../pages/dashboard/categorias/create.jsx";
+import CategoriaEditPage from "../pages/dashboard/categorias/edit.jsx";
+import CategoriasIndexPage from "../pages/dashboard/categorias/CatIndex.jsx";
 
 const router = createBrowserRouter([
   {
@@ -39,6 +46,8 @@ const router = createBrowserRouter([
       { index: true, element: <Home /> },
       { path: "login", element: <Login /> },
       { path: "register", element: <Register /> },
+      
+      
     ]
   },
   {
@@ -65,6 +74,17 @@ const router = createBrowserRouter([
       { path: "clientes", element: <ClientesPage /> },
       { path: "clientes/create", element: <ClienteCreatePage /> },
       { path: "clientes/edit/:id", element: <ClienteEditPage /> },
+
+      //rutas para productos 
+      //{path:'productos',element:<ProductosDashboard />},
+      //{path: "productos/create", element: <ProductoCreatePage />},
+      //{path: "productos/edit/", element: <ProductoEditPage />},
+      
+      //rutas para categorias
+      {path: "categorias/create",element:<CategoriaCreatePage/>},
+      {path: "categorias/edit/:id",element:<CategoriaEditPage/>},
+      {path:"categorias",element:<CategoriasIndexPage/>}
+
     ]
   },
   {
