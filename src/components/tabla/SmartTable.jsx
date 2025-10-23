@@ -18,10 +18,11 @@ export default function SmartTable({
   className = "",
   compact = false,
   searchable = true,
-  pagination = false,
+  pagination = true, // Cambiar default a true
   itemsPerPage = 10,
   showStats = true,
   customHeaderActions,
+  hideActions = false, // Nueva prop para ocultar columna acciones
 }) {
   const [sortState, setSortState] = useState({ key: null, dir: null });
   const [searchTerm, setSearchTerm] = useState("");
@@ -222,9 +223,12 @@ export default function SmartTable({
                     </th>
                   );
                 })}
-                <th className="px-4 md:px-6 py-4 text-center font-bold text-gray-700 text-xs uppercase tracking-wider">
-                  {actionsLabel}
-                </th>
+                {/* Solo mostrar columna acciones si no está oculta */}
+                {!hideActions && (
+                  <th className="px-4 md:px-6 py-4 text-center font-bold text-gray-700 text-xs uppercase tracking-wider">
+                    {actionsLabel}
+                  </th>
+                )}
               </tr>
             </thead>
 
@@ -232,7 +236,7 @@ export default function SmartTable({
               {/* Estado de carga */}
               {loading && (
                 <tr>
-                  <td colSpan={columns.length + 1} className="px-6 py-20">
+                  <td colSpan={columns.length + (hideActions ? 0 : 1)} className="px-6 py-20">
                     <div className="flex flex-col items-center gap-6">
                       <div className="flex items-center gap-2">
                         <div className="w-4 h-4 rounded-full bg-blue-500 animate-bounce"></div>
@@ -251,7 +255,7 @@ export default function SmartTable({
               {/* Estado vacío */}
               {!loading && sortedData.length === 0 && (
                 <tr>
-                  <td colSpan={columns.length + 1} className="px-6 py-20">
+                  <td colSpan={columns.length + (hideActions ? 0 : 1)} className="px-6 py-20">
                     <div className="flex flex-col items-center gap-6">
                       <div className="w-20 h-20 bg-gradient-to-br from-gray-100 to-gray-200 rounded-2xl flex items-center justify-center border-2 border-gray-200">
                         <svg className="w-10 h-10 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -299,48 +303,51 @@ export default function SmartTable({
                         </td>
                       );
                     })}
-                    <td className="px-4 md:px-6 py-4 text-center whitespace-nowrap">
-                      {actionsRender ? (
-                        actionsRender(row)
-                      ) : (
-                        <div className="flex items-center justify-center gap-2">
-                          {onView && (
-                            <button
-                              onClick={() => onView(row)}
-                              className="p-2.5 text-gray-500 hover:text-blue-600 hover:bg-blue-50 rounded-lg border border-transparent hover:border-blue-200 transition-all shadow-sm hover:shadow-md"
-                              title="Ver detalles"
-                            >
-                              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-                              </svg>
-                            </button>
-                          )}
-                          {onEdit && (
-                            <button
-                              onClick={() => onEdit(row)}
-                              className="p-2.5 text-gray-500 hover:text-emerald-600 hover:bg-emerald-50 rounded-lg border border-transparent hover:border-emerald-200 transition-all shadow-sm hover:shadow-md"
-                              title="Editar"
-                            >
-                              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-                              </svg>
-                            </button>
-                          )}
-                          {onDelete && (
-                            <button
-                              onClick={() => onDelete(row)}
-                              className="p-2.5 text-gray-500 hover:text-red-600 hover:bg-red-50 rounded-lg border border-transparent hover:border-red-200 transition-all shadow-sm hover:shadow-md"
-                              title="Eliminar"
-                            >
-                              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                              </svg>
-                            </button>
-                          )}
-                        </div>
-                      )}
-                    </td>
+                    {/* Solo mostrar celda acciones si no está oculta */}
+                    {!hideActions && (
+                      <td className="px-4 md:px-6 py-4 text-center whitespace-nowrap">
+                        {actionsRender ? (
+                          actionsRender(row)
+                        ) : (
+                          <div className="flex items-center justify-center gap-2">
+                            {onView && (
+                              <button
+                                onClick={() => onView(row)}
+                                className="p-2.5 text-gray-500 hover:text-blue-600 hover:bg-blue-50 rounded-lg border border-transparent hover:border-blue-200 transition-all shadow-sm hover:shadow-md"
+                                title="Ver detalles"
+                              >
+                                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                                </svg>
+                              </button>
+                            )}
+                            {onEdit && (
+                              <button
+                                onClick={() => onEdit(row)}
+                                className="p-2.5 text-gray-500 hover:text-emerald-600 hover:bg-emerald-50 rounded-lg border border-transparent hover:border-emerald-200 transition-all shadow-sm hover:shadow-md"
+                                title="Editar"
+                              >
+                                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                                </svg>
+                              </button>
+                            )}
+                            {onDelete && (
+                              <button
+                                onClick={() => onDelete(row)}
+                                className="p-2.5 text-gray-500 hover:text-red-600 hover:bg-red-50 rounded-lg border border-transparent hover:border-red-200 transition-all shadow-sm hover:shadow-md"
+                                title="Eliminar"
+                              >
+                                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                </svg>
+                              </button>
+                            )}
+                          </div>
+                        )}
+                      </td>
+                    )}
                   </tr>
                 ))}
             </tbody>
@@ -349,7 +356,7 @@ export default function SmartTable({
       </div>
 
       {/* Footer con paginación */}
-      {(pagination || !loading) && (
+      {pagination && !loading && sortedData.length > itemsPerPage && (
         <div className="px-4 md:px-6 py-4 bg-gradient-to-r from-gray-50 to-white border-t-2 border-gray-200">
           <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
             <div className="text-sm text-gray-600 font-medium">
@@ -364,7 +371,7 @@ export default function SmartTable({
               )}
             </div>
 
-            {pagination && totalPages > 1 && (
+            {totalPages > 1 && (
               <div className="flex items-center gap-2">
                 <button
                   onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))}
