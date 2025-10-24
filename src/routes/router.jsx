@@ -33,13 +33,22 @@ import ComprasPage from "../pages/ecommerce/cliente/Compras.jsx";
 import ErrorBoundaryPage from "../pages/ErrorBoundaryPage.jsx";
 import ProtectedRoute from "../components/routing/ProtectedRoute.jsx";
 
-//import ProductoCreatePage from "../pages/dashboard/productos/create.jsx";
-//import ProductoEditPage from "../pages/dashboard/productos/edit.jsx";
-//import ProductosDashboard from "../components/dashboard/ProductosForm.jsx";
+//productos
+import ProductosIndexPage from "../pages/dashboard/productos/ProdIndex.jsx";
+import ProductoCreatePage from "../pages/dashboard/productos/create.jsx";
+import ProductoEditPage from "../pages/dashboard/productos/edit.jsx";
 
+
+//categorias
 import CategoriaCreatePage from "../pages/dashboard/categorias/create.jsx";
 import CategoriaEditPage from "../pages/dashboard/categorias/edit.jsx";
 import CategoriasIndexPage from "../pages/dashboard/categorias/CatIndex.jsx";
+
+
+//catalogo
+import VistaCatalogo from "../pages/ecommerce/cliente/Catalogo.jsx"
+import ProductoDetallePage from "../pages/ecommerce/cliente/VistaProducto.jsx";
+
 
 const router = createBrowserRouter([
   {
@@ -77,15 +86,17 @@ const router = createBrowserRouter([
       { path: "clientes/create", element: <ClienteCreatePage /> },
       { path: "clientes/edit/:id", element: <ClienteEditPage /> },
 
-      //rutas para productos 
-      //{path:'productos',element:<ProductosDashboard />},
-      //{path: "productos/create", element: <ProductoCreatePage />},
-      //{path: "productos/edit/", element: <ProductoEditPage />},
       
       //rutas para categorias
       {path: "categorias/create",element:<CategoriaCreatePage/>},
       {path: "categorias/edit/:id",element:<CategoriaEditPage/>},
-      {path:"categorias",element:<CategoriasIndexPage/>}
+      {path:"categorias",element:<CategoriasIndexPage/>},
+
+      //rutas para productos
+      {path:"productos",element:<ProductosIndexPage/>},
+      {path:"productos/create",element:<ProductoCreatePage/>},
+      {path: "productos/edit/:id", element:<ProductoEditPage/>},
+      
 
     
     ],
@@ -102,6 +113,8 @@ const router = createBrowserRouter([
       { path: "perfil", element: <PerfilPage /> },
       { path: "notificaciones", element: <NotificacionPage /> },
       { path: "compras", element: <ComprasPage /> },
+      { path: "catalogo", element:< VistaCatalogo/>},
+      {path: "catalogo/producto/:id", element:<ProductoDetallePage/>},
     ],
   },
   {

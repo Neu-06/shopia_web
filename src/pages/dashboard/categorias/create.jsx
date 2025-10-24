@@ -11,7 +11,7 @@ export default function CategoriaCreatePage() {
   function handleSubmit(data) {
     setLoading(true);
     api.post("/api/categorias/", data)
-      //.then(() => navigate("/dashboard/categorias"))
+      .then(() => navigate("/dashboard/categorias"))
       .catch(e => setError(e.message))
       .finally(() => setLoading(false));
   }

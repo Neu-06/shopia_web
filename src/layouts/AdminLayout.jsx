@@ -18,7 +18,8 @@ const menu = [
     grupo:"Gestion de Productos",
     icono:"🧐",
     opciones:[
-      {nombre:"Categorias", ruta:"categorias"}
+      {nombre:"Categorias", ruta:"categorias"},
+      {nombre:"Productos", ruta:"productos"},
     ]
   },
 ];

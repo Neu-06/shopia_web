@@ -143,7 +143,7 @@ function Header() {
         {/* --- BARRA INFERIOR: Navegación Principal (Solo en Desktop) --- */}
         <nav className="hidden lg:flex justify-center items-center h-12 border-t border-gray-200">
           <ul className="flex items-center gap-8 text-base">
-            <ListItem to="/productos">Productos</ListItem>
+            <ListItem to="/catalogo">Productos</ListItem>
             <ListItem to="/ofertas">Ofertas</ListItem>
             <ListItem to="/contacto">Contacto</ListItem>
             <ListItem to="/blog">Blog</ListItem>
@@ -157,7 +157,7 @@ function Header() {
           <div className="p-4 border-t border-gray-200">
             {/* Navegación */}
             <ul className="flex flex-col gap-2 mb-4">
-              <ListItem to="/productos">Productos</ListItem>
+              <ListItem to="/catalogo">Productos</ListItem>
               <ListItem to="/ofertas">Ofertas</ListItem>
               <ListItem to="/contacto">Contacto</ListItem>
               <ListItem to="/blog">Blog</ListItem>

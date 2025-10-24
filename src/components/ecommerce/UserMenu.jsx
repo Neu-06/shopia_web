@@ -86,6 +86,8 @@ export default function UserMenu({ user, onLogout, className = "" }) {
                 <span className="inline-block w-2 h-2 bg-red-500 rounded-full"></span>
               }
             />
+            
+            
           </div>
 
           {/* Logout */}
