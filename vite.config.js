@@ -1,29 +1,33 @@
-/* eslint-disable no-undef */
-import { defineConfig, loadEnv } from "vite";
+import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react-swc";
 import tailwindcss from "@tailwindcss/vite";
 
-// https://vite.dev/config/
-export default defineConfig(({ mode }) => {
-  const env = loadEnv(mode, process.cwd(), "");
-  const backendUrl = env.VITE_API_BASE || "http://localhost:8000";
+export default defineConfig(() => {
   return {
     plugins: [react(), tailwindcss()],
     server: {
       port: 5173,
-      proxy: {
-        "/api": {
-          target: backendUrl,
-          changeOrigin: true,
-          secure: false,
+      host: true,
+    },
+    build: {
+      outDir: "dist",
+      assetsDir: "assets",
+      sourcemap: true,
+      rollupOptions: {
+        output: {
+          manualChunks: {
+            vendor: ["react", "react-dom"],
+            router: ["react-router-dom"],
+          },
         },
       },
     },
-    build: {
-      sourcemap: true,
-    },
     define: {
       global: "globalThis",
+    },
+    preview: {
+      port: 4173,
+      host: true,
     },
   };
 });

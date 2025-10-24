@@ -1,28 +1,25 @@
-const CACHE_NAME = 'shopia-v1';
+const CACHE_NAME = 'shopia-v1.0.0';
 const urlsToCache = [
   '/',
-  '/static/js/bundle.js',
-  '/static/css/main.css',
-  '/manifest.json'
+  '/manifest.json',
+  '/icons/icon-192x192.png',
+  '/icons/icon-512x512.png'
 ];
 
-// Instalación del Service Worker
+// Instalación del SW
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then((cache) => {
-        console.log('Cache abierto');
-        return cache.addAll(urlsToCache);
-      })
+      .then((cache) => cache.addAll(urlsToCache))
   );
 });
 
-// Interceptar peticiones de red
+// Interceptar peticiones
 self.addEventListener('fetch', (event) => {
   event.respondWith(
     caches.match(event.request)
       .then((response) => {
-        // Devuelve el recurso desde cache si existe
+        // Cache hit - return response
         if (response) {
           return response;
         }
@@ -32,7 +29,7 @@ self.addEventListener('fetch', (event) => {
   );
 });
 
-// Activación del Service Worker
+// Activación del SW
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((cacheNames) => {
