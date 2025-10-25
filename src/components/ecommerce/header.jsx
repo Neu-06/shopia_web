@@ -141,7 +141,7 @@ function Header() {
         </div>
         
         {/* --- BARRA INFERIOR: Navegación Principal (Solo en Desktop) --- */}
-        <nav className="hidden lg:flex justify-center items-center h-12 border-t border-gray-200">
+        <nav className="flex justify-center items-center h-12 border-t border-gray-200">
           <ul className="flex items-center gap-8 text-base">
             <ListItem to="/catalogo">Productos</ListItem>
             <ListItem to="/ofertas">Ofertas</ListItem>
@@ -155,16 +155,8 @@ function Header() {
       {open && (
         <div className="fixed lg:hidden top-16 left-0 w-full bg-white shadow-lg z-50 transition-transform duration-300 ease-in-out">
           <div className="p-4 border-t border-gray-200">
-            {/* Navegación */}
-            <ul className="flex flex-col gap-2 mb-4">
-              <ListItem to="/catalogo">Productos</ListItem>
-              <ListItem to="/ofertas">Ofertas</ListItem>
-              <ListItem to="/contacto">Contacto</ListItem>
-              <ListItem to="/blog">Blog</ListItem>
-            </ul>
-            
             {/* Acciones según estado de autenticación */}
-            <div className="border-t border-gray-200 pt-4">
+            <div className="border-t border-gray-200 pt-4 flex justify-center">
               {isAuthenticated && isClient() ? (
                 // Cliente logueado - Menú móvil
                 <div className="space-y-3">
