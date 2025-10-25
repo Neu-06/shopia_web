@@ -42,7 +42,7 @@ export default function Login() {
         const roles = data.usuario.roles?.map(r => r.nombre.toLowerCase()) || [];
         const isAdmin = roles.includes('admin') || roles.includes('administrador');
         
-        window.location.href = isAdmin ? "/dashboard" : "/cliente";
+        window.location.href = isAdmin ? "/dashboard" : "/";
       } else {
         // Si no viene el usuario, obtenerlo del perfil
         console.log("👤 Obteniendo perfil del usuario...");
@@ -52,7 +52,7 @@ export default function Login() {
         const roles = perfil.roles?.map(r => r.nombre.toLowerCase()) || [];
         const isAdmin = roles.includes('admin') || roles.includes('administrador');
         
-        window.location.href = isAdmin ? "/dashboard" : "/cliente";
+        window.location.href = isAdmin ? "/dashboard" : "/";
         
       }
       

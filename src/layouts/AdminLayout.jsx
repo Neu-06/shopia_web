@@ -148,14 +148,14 @@ export default function AdminLayout() {
 
           {/* Footer del sidebar */}
           <div className="px-4 py-4 border-t border-blue-700/50 space-y-3">
-            {/* <Link
+            <Link
               to="/"
               onClick={() => setSidebarOpen(false)}
               className="w-full flex items-center justify-center gap-2 bg-gradient-to-r from-pink-500 to-blue-600 hover:from-pink-600 hover:to-blue-700 text-white text-sm font-semibold py-3 rounded-xl transition-all duration-200 shadow-lg hover:shadow-xl"
             >
               <span>🏪</span>
               <span>Ver Tienda</span>
-            </Link> */}
+            </Link>
             <button
               onClick={handleLogout}
               className="w-full px-4 py-3 rounded-xl text-sm font-medium bg-red-500/90 text-white hover:bg-red-600 transition-all duration-200 shadow-md hover:shadow-lg"

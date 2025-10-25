@@ -4,6 +4,7 @@ import { useAuth } from "../../hooks/useAuth";
 import AuthButtons from "./AuthButtons";
 import UserMenu from "./UserMenu";
 import CartButton from "./CartButton";
+import { Link } from "react-router-dom"; // Asegúrate de importar Link
 
 function ListItem({ children, to }) {
   return (
@@ -21,7 +22,7 @@ function ListItem({ children, to }) {
 function Header() {
   const [open, setOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
-  const { user, loading, logout, isClient, isAuthenticated } = useAuth();
+  const { user, loading, logout, isClient, isAdmin, isAuthenticated } = useAuth();
 
   // Efecto para añadir una sombra más definida al hacer scroll
   useEffect(() => {
@@ -101,6 +102,16 @@ function Header() {
           {/* Lado Derecho: Acciones y Menú Móvil */}
           <div className="flex items-center gap-2 sm:gap-4">
             
+            {/* BOTÓN VOLVER AL PANEL SOLO PARA ADMIN */
+            isAuthenticated && typeof isAdmin === "function" && isAdmin() && (
+              <Link
+                to="/dashboard"
+                className="px-4 py-2 bg-blue-600 text-white rounded-md font-semibold hover:bg-blue-700 transition"
+              >
+                Volver al panel
+              </Link>
+            )}
+
             {/* Estado de autenticación */}
             {isAuthenticated && isClient() ? (
               <>

@@ -47,6 +47,7 @@ export default function ProductoCreatePage() {
       url_imagen_principal: data.url_imagen_principal || null,
       categoria_id: data.categoria, 
       descuento: descuentoParaAPI,
+      imagenes: data.imagenes || [],
     };
 
     console.log("Enviando al backend:", payload);

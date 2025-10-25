@@ -67,6 +67,7 @@ export default function ProductoEditPage() {
       url_imagen_principal: data.url_imagen_principal || null,
       categoria_id: data.categoria, 
       descuento: descuentoParaAPI,
+      imagenes: data.imagenes || [],
     };
 
     console.log("Actualizando en backend:", payload);
