@@ -4,26 +4,49 @@ import { useAuth } from "../../hooks/useAuth";
 import AuthButtons from "./AuthButtons";
 import UserMenu from "./UserMenu";
 import CartButton from "./CartButton";
+import { api } from "../../services/apiClient";
+import { useLocation, Link } from "react-router-dom";
 
 function ListItem({ children, to }) {
+  const location = useLocation();
+  const isActive = location.pathname === to;
+
   return (
     <li>
-      <a
-        href={to}
-        className="block px-3 py-2 rounded-md text-gray-600 hover:bg-gray-100 hover:text-blue-600 transition-colors duration-200 font-medium"
+      <Link
+        to={to}
+        className={`block px-3 py-2 rounded-md font-medium transition-colors duration-200
+          ${isActive
+            ? "text-blue-600 bg-blue-100"
+            : "text-gray-600 hover:bg-gray-100 hover:text-blue-600"}
+        `}
       >
         {children}
-      </a>
+      </Link>
     </li>
   );
 }
+
 
 function Header() {
   const [open, setOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const { user, loading, logout, isClient, isAuthenticated } = useAuth();
 
-  // Efecto para añadir una sombra más definida al hacer scroll
+
+  const [categorias, setCategorias] = useState([]);
+  const [loadingCategorias, setLoadingCategorias] = useState(true);
+
+  useEffect(() => {
+    setLoadingCategorias(true);
+    api.get("/api/categorias/")
+      .then(data => {
+        setCategorias(Array.isArray(data) ? data : []);
+      })
+      .catch(err => console.error("Error al cargar categorías:", err))
+      .finally(() => setLoadingCategorias(false));
+  }, []);
+
   useEffect(() => {
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 10);
@@ -141,13 +164,24 @@ function Header() {
         </div>
         
         {/* --- BARRA INFERIOR: Navegación Principal (Solo en Desktop) --- */}
-        <nav className="flex justify-center items-center h-12 border-t border-gray-200">
-          <ul className="flex items-center gap-8 text-base">
-            <ListItem to="/catalogo">Productos</ListItem>
-            <ListItem to="/ofertas">Ofertas</ListItem>
-            <ListItem to="/contacto">Contacto</ListItem>
-            <ListItem to="/blog">Blog</ListItem>
-          </ul>
+        <nav className="flex justify-center items-center h-12 border-t border-gray-200 overflow-x-auto">
+          {loadingCategorias ? (
+            <div className="flex items-center gap-2 animate-pulse">
+              <div className="h-4 w-20 bg-gray-200 rounded"></div>
+              <div className="h-4 w-20 bg-gray-200 rounded"></div>
+              <div className="h-4 w-20 bg-gray-200 rounded"></div>
+            </div>
+          ) : (
+            <ul className="flex items-center gap-8 text-base">
+              <ListItem to="/">Todos</ListItem>
+              {categorias.map(categoria => (
+                <ListItem key={categoria.id} to={`/categoria/${categoria.id}`}>
+                  {categoria.nombre}
+                </ListItem>
+              ))}
+              <ListItem to="/contacto">Contacto</ListItem>
+            </ul>
+          )}
         </nav>
       </div>
 

@@ -68,7 +68,7 @@ export default function ProductosIndexPage() {
     categoria: p.categoria?.nombre || 'Sin categoría', 
     precio: `$ ${parseFloat(p.precio).toFixed(2)}`, 
     stock: p.stock,
-    descuento:p.descuento,
+    descuento:p.descuento*100,
 
   }));
 
@@ -92,7 +92,7 @@ export default function ProductosIndexPage() {
           { key: "categoria", label: "Categoría", enableSort: true, hideBelow: "sm" },
           { key: "precio", label: "Precio", enableSort: true, width: "100px" },
           { key: "stock", label: "Stock", enableSort: true, width: "100px" },
-          {key: "descuento", label: "Descuento", enableSort: true, width:"100px"},
+          {key: "descuento", label: "Descuento %", enableSort: true, width:"100px"},
         ]}
         onCreate={onCreate}
         onEdit={onEdit}

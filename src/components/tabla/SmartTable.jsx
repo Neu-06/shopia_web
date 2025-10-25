@@ -95,7 +95,7 @@ export default function SmartTable({
   };
 
   return (
-    <div className={`w-full bg-white rounded-2xl border-2 border-gray-100 shadow-lg overflow-hidden ${className}`}>
+    <div className={`w-full bg-white rounded-2xl border-2 border-gray-100 shadow-lg  ${className}`}>
       {/* Header */}
       <div className="bg-gradient-to-r from-white via-blue-50 to-white px-6 md:px-8 py-6 border-b-2 border-gray-200">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">

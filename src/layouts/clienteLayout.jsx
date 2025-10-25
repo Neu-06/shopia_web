@@ -40,12 +40,7 @@ export default function ClienteLayout() {
       icon: <ShoppingBagIcon />,
       description: 'Historial de pedidos y facturas'
     },
-    {
-      path: '/cliente/catalogo',
-      name: 'Comprar',
-      icon: <ShoppingBagIcon />,
-      description: 'Historial de pedidos y facturas'
-    },
+    
   ];
 
   return (
