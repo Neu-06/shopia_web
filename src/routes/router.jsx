@@ -59,6 +59,7 @@ const router = createBrowserRouter([
       { index: true, element: <CatalogoProductos /> },
       { path: "login", element: <Login /> },
       { path: "register", element: <Register /> },
+      // Cambia aquí:
       { path: "categoria/:id", element: <CategoriaProductos /> },
       { path: "producto/:id", element: <ProductoDetallePage /> }
     ],
@@ -80,6 +81,7 @@ const router = createBrowserRouter([
       { path: "usuarios/bitacora", element: <BitacoraPage /> },
       { path: "/dashboard/usuarios/create", element: <UsuarioCreatePage /> },
       { path: "/dashboard/usuarios/edit/:id", element: <UsuarioEditPage /> },
+      // Rutas para notificaciones
       { path: "notificaciones", element: <NotificacionesPage /> },
       { path: "notificaciones/create", element: <NotificacionCreatePage /> },
       { path: "notificaciones/edit/:id", element: <NotificacionEditPage /> },
@@ -88,10 +90,12 @@ const router = createBrowserRouter([
       { path: "clientes/edit/:id", element: <ClienteEditPage /> },
 
       
+      //rutas para categorias
       {path: "categorias/create",element:<CategoriaCreatePage/>},
       {path: "categorias/edit/:id",element:<CategoriaEditPage/>},
       {path:"categorias",element:<CategoriasIndexPage/>},
 
+      //rutas para productos
       {path:"productos",element:<ProductosIndexPage/>},
       {path:"productos/create",element:<ProductoCreatePage/>},
       {path: "productos/edit/:id", element:<ProductoEditPage/>},
@@ -118,8 +122,6 @@ const router = createBrowserRouter([
     element: <RecuperarPassword />,
   },
   { path: "*", element: <ErrorBoundaryPage /> },
-], {
-  basename: "/" 
-});
+]);
 
 export { router };
