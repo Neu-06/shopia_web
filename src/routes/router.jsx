@@ -46,9 +46,9 @@ import CategoriasIndexPage from "../pages/dashboard/categorias/CatIndex.jsx";
 
 
 //catalogo
-import VistaCatalogo from "../pages/ecommerce/cliente/Catalogo.jsx"
-import ProductoDetallePage from "../pages/ecommerce/cliente/VistaProducto.jsx";
-
+import CatalogoProductos from "../pages/ecommerce/tienda/Catalogo.jsx"
+import ProductoDetallePage from "../pages/ecommerce/tienda/VistaProducto.jsx";
+import CategoriaProductos from "../pages/ecommerce/tienda/CategoriaProductos.jsx";
 
 const router = createBrowserRouter([
   {
@@ -56,9 +56,12 @@ const router = createBrowserRouter([
     element: <MainLayout />,
     errorElement: <ErrorBoundaryPage />,
     children: [
-      { index: true, element: <Home /> },
+      { index: true, element: <CatalogoProductos /> },
       { path: "login", element: <Login /> },
       { path: "register", element: <Register /> },
+      // Cambia aquí:
+      { path: "categoria/:id", element: <CategoriaProductos /> },
+      { path: "producto/:id", element: <ProductoDetallePage /> }
     ],
   },
   {
@@ -96,9 +99,7 @@ const router = createBrowserRouter([
       {path:"productos",element:<ProductosIndexPage/>},
       {path:"productos/create",element:<ProductoCreatePage/>},
       {path: "productos/edit/:id", element:<ProductoEditPage/>},
-      
 
-    
     ],
   },
   {
@@ -113,8 +114,7 @@ const router = createBrowserRouter([
       { path: "perfil", element: <PerfilPage /> },
       { path: "notificaciones", element: <NotificacionPage /> },
       { path: "compras", element: <ComprasPage /> },
-      { path: "catalogo", element:< VistaCatalogo/>},
-      {path: "catalogo/producto/:id", element:<ProductoDetallePage/>},
+      
     ],
   },
   {

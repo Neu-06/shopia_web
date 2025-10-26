@@ -22,13 +22,15 @@ const MARCAS_CHOICES = [
   "Samsung",
   "LG",
   "Sony",
-  "HP",
-  "Dell",
+  "Electrolux",
+  "Consul",
+  "Bosch",
+  "Whirpool",
+  "Panasonic",
   "Lenovo",
   "Asus",
   "Razer",
   "Logitech",
-  "Kingston",
   "Otra",
 ];
 
