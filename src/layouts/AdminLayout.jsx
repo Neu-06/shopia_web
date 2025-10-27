@@ -22,6 +22,14 @@ const menu = [
       {nombre:"Productos", ruta:"productos"},
     ]
   },
+
+  {
+    grupo:"Gestion de Pagos",
+    icono:"😜",
+    opciones:[
+      {nombre:"Pagos",ruta:"/dashboard/pagos"}
+    ]
+  },
 ];
 
 export default function AdminLayout() {

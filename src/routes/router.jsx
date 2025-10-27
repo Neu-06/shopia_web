@@ -50,6 +50,11 @@ import CatalogoProductos from "../pages/ecommerce/tienda/Catalogo.jsx"
 import ProductoDetallePage from "../pages/ecommerce/tienda/VistaProducto.jsx";
 import CategoriaProductos from "../pages/ecommerce/tienda/CategoriaProductos.jsx";
 
+//pagos
+import MetodosPagoIndexPage from "../pages/dashboard/pagos/GestionPagos.jsx";
+import MetodoPagoCreatePage from "../pages/dashboard/pagos/create.jsx";
+import MetodoPagoEditPage from "../pages/dashboard/pagos/edit.jsx";
+
 const router = createBrowserRouter([
   {
     path: "/",
@@ -99,6 +104,11 @@ const router = createBrowserRouter([
       {path:"productos",element:<ProductosIndexPage/>},
       {path:"productos/create",element:<ProductoCreatePage/>},
       {path: "productos/edit/:id", element:<ProductoEditPage/>},
+
+      //rutas para pagos
+      {path:"pagos",element:<MetodosPagoIndexPage/>},
+      {path:"pagos/create",element:<MetodoPagoCreatePage/>},
+      {path:"pagos/edit/:id",element:<MetodoPagoEditPage/>}
 
     ],
   },
