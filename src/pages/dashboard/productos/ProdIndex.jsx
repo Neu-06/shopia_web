@@ -66,7 +66,7 @@ export default function ProductosIndexPage() {
     nombre: p.nombre,
     marca:p.marca,
     categoria: p.categoria?.nombre || 'Sin categoría', 
-    precio: `$ ${parseFloat(p.precio).toFixed(2)}`, 
+    precio: `Bs ${parseFloat(p.precio).toFixed(2)}`, 
     stock: p.stock,
     descuento:p.descuento*100,
 
