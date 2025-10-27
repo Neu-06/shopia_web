@@ -216,9 +216,38 @@ function Header() {
         </div>
 
         {/* --- BARRA DE CATEGORÍAS --- */}
-        {/* PC: centrado, sin botones */}
-        <nav className="hidden lg:flex items-center h-12 border-t border-gray-200 select-none justify-center">
-          <div className="max-w-2xl w-full flex justify-center">
+        {/* PC: con botones de desplazamiento */}
+        <nav className="hidden lg:flex items-center h-12 border-t border-gray-200 select-none relative">
+          {/* Botón izquierda */}
+          <div className="pl-2 flex items-center h-full">
+            <button
+              onClick={() => scrollNav(-1)}
+              className="h-8 w-8 flex items-center justify-center rounded-full bg-white shadow hover:shadow-md"
+              aria-label="Ver categorías anteriores"
+              type="button"
+            >
+              <svg
+                className="w-5 h-5 text-gray-400"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M15 19l-7-7 7-7"
+                />
+              </svg>
+            </button>
+          </div>
+
+          {/* Lista de categorías con overflow y scroll */}
+          <div
+            ref={navRef}
+            className="flex-1 flex overflow-x-hidden scrollbar-hide px-2"
+            style={{ scrollBehavior: "smooth" }}
+          >
             {loadingCategorias ? (
               <div className="flex items-center gap-2 animate-pulse px-4">
                 <div className="h-4 w-20 bg-gray-200 rounded"></div>
@@ -226,7 +255,7 @@ function Header() {
                 <div className="h-4 w-20 bg-gray-200 rounded"></div>
               </div>
             ) : (
-              <ul className="flex items-center gap-4 text-base w-full justify-center">
+              <ul className="flex items-center gap-4 text-base whitespace-nowrap">
                 <ListItem to="/">Todos</ListItem>
                 {categorias.map((categoria) => (
                   <ListItem key={categoria.id} to={`/categoria/${categoria.id}`}>
@@ -235,6 +264,30 @@ function Header() {
                 ))}
               </ul>
             )}
+          </div>
+
+          {/* Botón derecha */}
+          <div className="pr-2 flex items-center h-full">
+            <button
+              onClick={() => scrollNav(1)}
+              className="h-8 w-8 flex items-center justify-center rounded-full bg-white shadow hover:shadow-md"
+              aria-label="Ver más categorías"
+              type="button"
+            >
+              <svg
+                className="w-5 h-5 text-gray-400"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M9 5l7 7-7 7"
+                />
+              </svg>
+            </button>
           </div>
         </nav>
 
@@ -277,7 +330,7 @@ function Header() {
                 <div className="h-4 w-20 bg-gray-200 rounded"></div>
               </div>
             ) : (
-              <ul className="flex items-center gap-4 text-base w-full">
+              <ul className="flex items-center gap-4 text-base whitespace-nowrap">
                 <ListItem to="/">Todos</ListItem>
                 {categorias.map((categoria) => (
                   <ListItem key={categoria.id} to={`/categoria/${categoria.id}`}>

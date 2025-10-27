@@ -104,8 +104,24 @@ export default function ProductoCard({ producto, imgIndex, totalImgs, onImgChang
             {producto.marca || "Sin Marca"}
           </p>
           
-          <h3 className="text-sm sm:text-base font-semibold text-gray-800 dark:text-white leading-tight line-clamp-2 min-h-[2.5rem]">
-            {producto.nombre}
+          {/* Nombre con truncado FIJO para móviles */}
+          <h3 
+            className="text-sm sm:text-base font-semibold text-gray-800 dark:text-white leading-tight h-10 overflow-hidden relative"
+            title={producto.nombre}
+          >
+            <span 
+              className="block absolute inset-0"
+              style={{
+                display: '-webkit-box',
+                WebkitLineClamp: 2,
+                WebkitBoxOrient: 'vertical',
+                textOverflow: 'ellipsis',
+                overflow: 'hidden',
+                lineHeight: '1.25rem' /* 20px */
+              }}
+            >
+              {producto.nombre}
+            </span>
           </h3>
           
           {/* Precio más prominente */}
