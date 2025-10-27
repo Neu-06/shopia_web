@@ -31,103 +31,119 @@ export default function ProductoCard({ producto, imgIndex, totalImgs, onImgChang
       alert("Solo los clientes pueden agregar productos al carrito.");
       return;
     }
-    // Aquí deberías llamar a la función que agrega el producto al carrito
-    // Por ejemplo: addToCart(producto)
     alert("Producto agregado al carrito.");
   };
 
   return (
-    <div
-      className="bg-white dark:bg-gray-700 border border-gray-200 rounded-xl shadow-md hover:shadow-xl overflow-hidden flex flex-col transition-shadow duration-300 group"
-    >
-      <div className="overflow-hidden relative flex flex-col items-center">
+    <div className="bg-white dark:bg-gray-700 border border-gray-200 rounded-xl shadow-md hover:shadow-xl overflow-hidden flex flex-col transition-all duration-300 group h-full max-w-sm mx-auto">
+      
+      {/* Contenedor de imagen mejorado con padding */}
+      <div className="relative w-full aspect-[4/3] overflow-hidden bg-gray-50 p-3">
         {tieneDescuento && (
-          <span className="absolute top-2 right-2 bg-red-500 text-white text-xs font-bold px-2 py-1 rounded-full z-10">
-            -{descuento * 100}%
+          <span className="absolute top-5 right-5 bg-red-500 text-white text-xs font-bold px-2 py-1 rounded-full z-20 shadow-sm">
+            -{Math.round(descuento * 100)}%
           </span>
         )}
+        
         <img
-          className="h-56 md:h-64 w-full object-cover transition-transform duration-300 group-hover:scale-110"
+          className="w-full h-full object-contain transition-transform duration-300 group-hover:scale-105 rounded-lg bg-white"
           src={imagenes[imgIndex] || "https://placehold.co/400x300/e0e0e0/909090?text=Sin+Imagen"}
           alt={`Imagen de ${producto.nombre}`}
-          onError={(e) => { e.target.onerror = null; e.target.src = "https://placehold.co/400x300/e0e0e0/909090?text=Error"; }}
+          onError={(e) => { 
+            e.target.onerror = null; 
+            e.target.src = "https://placehold.co/400x300/e0e0e0/909090?text=Error"; 
+          }}
         />
+        
+        {/* Botones de navegación de imágenes */}
         {totalImgs > 1 && (
-          <div className="absolute bottom-2 left-0 right-0 flex justify-center gap-2">
+          <>
             <button
               onClick={() => onImgChange(-1)}
-              className="bg-white/80 hover:bg-white rounded-full p-1 shadow"
+              className="absolute left-5 top-1/2 -translate-y-1/2 bg-black/50 hover:bg-black/70 text-white rounded-full p-1.5 shadow-lg transition-all duration-200 opacity-0 group-hover:opacity-100"
               aria-label="Anterior imagen"
               type="button"
             >
-              <svg className="w-5 h-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
               </svg>
             </button>
+            
             <button
               onClick={() => onImgChange(1)}
-              className="bg-white/80 hover:bg-white rounded-full p-1 shadow"
+              className="absolute right-5 top-1/2 -translate-y-1/2 bg-black/50 hover:bg-black/70 text-white rounded-full p-1.5 shadow-lg transition-all duration-200 opacity-0 group-hover:opacity-100"
               aria-label="Siguiente imagen"
               type="button"
             >
-              <svg className="w-5 h-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
               </svg>
             </button>
-          </div>
+            
+            {/* Indicadores de imagen */}
+            <div className="absolute bottom-5 left-1/2 -translate-x-1/2 flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+              {imagenes.map((_, idx) => (
+                <div 
+                  key={idx}
+                  className={`w-1.5 h-1.5 rounded-full transition-colors ${
+                    idx === imgIndex ? 'bg-white' : 'bg-white/50'
+                  }`}
+                />
+              ))}
+            </div>
+          </>
         )}
       </div>
 
-      <div className="p-4 md:p-5 flex flex-col flex-grow">
-        <p className="text-sm text-gray-500 dark:text-gray-400 mb-1">
-          {producto.marca || "Sin Marca"}
-        </p>
-        <h3
-          className="text-base md:text-lg font-bold text-gray-800 dark:text-white truncate h-6 mb-1"
-          title={producto.nombre}
-        >
-          {producto.nombre}
-        </h3>
-
-        <div className="mt-2 flex items-baseline gap-2">
-          <p
-            className={`font-bold text-xl md:text-2xl ${ 
-              tieneDescuento ? "text-green-600" : "text-gray-900 dark:text-white"
-            }`}
-          >
-            {precioFinalFormateado}
+      {/* Contenido de la card - más compacto */}
+      <div className="flex flex-col flex-grow p-3 sm:p-4">
+        
+        {/* Información básica más compacta */}
+        <div className="flex-grow space-y-1 mb-3">
+          <p className="text-xs text-gray-500 dark:text-gray-400 uppercase tracking-wide">
+            {producto.marca || "Sin Marca"}
           </p>
-          {tieneDescuento && (
-            <p className="text-sm md:text-md text-gray-500 dark:text-gray-400 line-through">
-              {precioBaseFormateado}
-            </p>
-          )}
+          
+          <h3 className="text-sm sm:text-base font-semibold text-gray-800 dark:text-white leading-tight line-clamp-2 min-h-[2.5rem]">
+            {producto.nombre}
+          </h3>
+          
+          {/* Precio más prominente */}
+          <div className="flex items-center gap-2 flex-wrap">
+            <span className={`text-lg sm:text-xl font-bold ${
+              tieneDescuento ? "text-green-600" : "text-gray-900 dark:text-white"
+            }`}>
+              {precioFinalFormateado}
+            </span>
+            {tieneDescuento && (
+              <span className="text-sm text-gray-500 dark:text-gray-400 line-through">
+                {precioBaseFormateado}
+              </span>
+            )}
+          </div>
+          
+          {/* Stock más discreto */}
+          <p className={`text-xs ${
+            producto.stock > 0 ? "text-green-700" : "text-red-600"
+          }`}>
+            {producto.stock > 0 ? `${producto.stock} disponibles` : "Agotado"}
+          </p>
         </div>
 
-        <p
-          className={`text-xs md:text-sm mt-1 ${ 
-            producto.stock > 0 ? "text-green-700" : "text-red-600"
-          }`}
-        >
-          {producto.stock > 0
-            ? `${producto.stock} disponibles`
-            : "Agotado"}
-        </p>
+        {/* Botones más compactos */}
+        <div className="space-y-2">
+          <button
+            onClick={handleAgregarCarrito}
+            disabled={producto.stock === 0}
+            className="w-full px-3 py-2 text-sm font-medium bg-green-600 text-white rounded-lg shadow-sm hover:bg-green-700 transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed disabled:bg-gray-400"
+          >
+            Agregar al carrito
+          </button>
 
-        {/* Botón Agregar al carrito */}
-        <button
-          onClick={handleAgregarCarrito}
-          disabled={producto.stock === 0}
-          className="w-full px-4 py-2 mb-2 bg-green-600 text-white font-semibold rounded-lg shadow hover:bg-green-700 transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed disabled:bg-gray-400"
-        >
-          Agregar al carrito
-        </button>
-
-        <div className="mt-auto pt-1">
           <button
             onClick={onVerProducto}
             disabled={producto.stock === 0}
-            className="w-full px-4 py-2 bg-blue-600 text-white font-semibold rounded-lg shadow hover:bg-blue-700 transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed disabled:bg-gray-400"
+            className="w-full px-3 py-2 text-sm font-medium bg-blue-600 text-white rounded-lg shadow-sm hover:bg-blue-700 transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed disabled:bg-gray-400"
           >
             Ver detalles
           </button>

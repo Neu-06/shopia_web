@@ -31,7 +31,7 @@ export default function ProductoDetallePage() {
     return (
       <div className="flex items-center justify-center p-8">
         <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-500"></div>
-        <span className="ml-3 text-gray-600 dark:text-gray-300">Cargando Catálogo...</span>
+        <span className="ml-3 text-gray-600 dark:text-gray-300">Cargando producto...</span>
       </div>
     );
   }
@@ -90,11 +90,12 @@ export default function ProductoDetallePage() {
 
         <div className="bg-white rounded-2xl border border-gray-200 shadow-xl overflow-hidden">
           <div className="grid grid-cols-1 lg:grid-cols-2">
-            {/* Carrusel de imágenes */}
-            <div className="p-4 md:p-6 bg-gray-100 flex flex-col items-center">
-              <div className="relative w-full flex justify-center items-center">
+            
+            {/* Carrusel de imágenes mejorado */}
+            <div className="p-6 md:p-8 bg-gray-100 flex flex-col items-center">
+              <div className="relative w-full max-w-md mx-auto bg-white rounded-xl p-4 shadow-sm">
                 <img
-                  className="w-full h-auto max-h-[500px] object-contain rounded-lg"
+                  className="w-full h-80 md:h-96 object-contain rounded-lg"
                   src={imagenes[imgIndex] || "https://placehold.co/600x400/e0e0e0/909090?text=Sin+Imagen"}
                   alt={`Imagen de ${producto.nombre}`}
                 />
@@ -102,42 +103,51 @@ export default function ProductoDetallePage() {
                   <>
                     <button
                       onClick={() => setImgIndex((imgIndex - 1 + totalImgs) % totalImgs)}
-                      className="absolute left-2 top-1/2 -translate-y-1/2 bg-white/80 hover:bg-white rounded-full p-2 shadow"
+                      className="absolute left-2 top-1/2 -translate-y-1/2 bg-black/60 hover:bg-black/80 text-white rounded-full p-2 shadow-lg transition-all duration-200"
                       aria-label="Anterior imagen"
                     >
-                      <svg className="w-6 h-6 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
                       </svg>
                     </button>
                     <button
                       onClick={() => setImgIndex((imgIndex + 1) % totalImgs)}
-                      className="absolute right-2 top-1/2 -translate-y-1/2 bg-white/80 hover:bg-white rounded-full p-2 shadow"
+                      className="absolute right-2 top-1/2 -translate-y-1/2 bg-black/60 hover:bg-black/80 text-white rounded-full p-2 shadow-lg transition-all duration-200"
                       aria-label="Siguiente imagen"
                     >
-                      <svg className="w-6 h-6 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
                       </svg>
                     </button>
                   </>
                 )}
               </div>
-              {/* Miniaturas opcionales */}
+              
+              {/* Miniaturas mejoradas */}
               {totalImgs > 1 && (
-                <div className="flex gap-2 mt-4 justify-center">
+                <div className="flex gap-3 mt-6 justify-center flex-wrap max-w-md">
                   {imagenes.map((img, idx) => (
                     <button
                       key={idx}
                       onClick={() => setImgIndex(idx)}
-                      className={`border-2 rounded-md ${imgIndex === idx ? "border-blue-500" : "border-transparent"}`}
+                      className={`border-2 rounded-lg overflow-hidden transition-all duration-200 ${
+                        imgIndex === idx 
+                          ? "border-blue-500 ring-2 ring-blue-200" 
+                          : "border-gray-200 hover:border-gray-300"
+                      }`}
                     >
-                      <img src={img} alt="" className="h-14 w-14 object-cover rounded" />
+                      <img 
+                        src={img} 
+                        alt="" 
+                        className="h-16 w-16 object-contain bg-white p-1" 
+                      />
                     </button>
                   ))}
                 </div>
               )}
             </div>
 
-            {/* ...resto del código igual... */}
+            {/* Información del producto */}
             <div className="p-6 md:p-10 flex flex-col">
               <span className="text-sm font-medium text-blue-600 mb-2">
                 {producto.categoria?.nombre || "Categoría"}
