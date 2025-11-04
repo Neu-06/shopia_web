@@ -24,10 +24,11 @@ const menu = [
   },
 
   {
-    grupo:"Gestion de Pagos",
-    icono:"😜",
+    grupo:"Gestion de Ventas",
+    icono:"💰",
     opciones:[
-      {nombre:"Pagos",ruta:"/dashboard/pagos"}
+      {nombre:"Pagos",ruta:"/dashboard/pagos"},
+      {nombre:"Ventas", ruta:"/dashboard/ventas"}
     ]
   },
 ];

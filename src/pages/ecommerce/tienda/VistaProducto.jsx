@@ -1,14 +1,21 @@
 import React, { useState, useEffect } from "react";
-import { api } from "../../../services/apiClient.js"; 
+import { api } from "../../../services/apiClient";
 import { useNavigate, useParams } from "react-router-dom";
+import { useAuth } from "../../../hooks/useAuth"; 
+import ConfirmDialog from "../../../components/ui/dialogo";
 
 export default function ProductoDetallePage() {
   const [producto, setProducto] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [imgIndex, setImgIndex] = useState(0);
+  const [cantidad, setCantidad] = useState(1);
+  const [showDialog, setShowDialog] = useState(false);
+  const [agregandoCarrito, setAgregandoCarrito] = useState(false);
   const navigate = useNavigate();
   const { id } = useParams(); 
+
+  const { isAuthenticated, isClient } = useAuth();
 
   useEffect(() => {
     setLoading(true);
@@ -72,6 +79,39 @@ export default function ProductoDetallePage() {
   const precioBaseFormateado = `Bs${precioBase.toFixed(2)}`;
   const precioFinalFormateado = `Bs${precioFinal.toFixed(2)}`;
   const hayStock = producto.stock > 0;
+
+  const handleAgregarCarrito = async () => {
+    if (!isAuthenticated) {
+      navigate("/login");
+      return;
+    }
+    
+    if (!isClient()) {
+      setShowDialog(true);
+      return;
+    }
+
+    try {
+      setAgregandoCarrito(true);
+      await api.post('/api/ventas/carrito/agregar-producto/', {
+        producto_id: producto.id,
+        cantidad: cantidad
+      });
+      setCantidad(1);
+      alert('Producto agregado al carrito');
+    } catch (error) {
+      alert('Error al agregar al carrito');
+      console.error(error);
+    } finally {
+      setAgregandoCarrito(false);
+    }
+  };
+
+  const handleCantidadChange = (nuevaCantidad) => {
+    if (nuevaCantidad >= 1 && nuevaCantidad <= producto.stock) {
+      setCantidad(nuevaCantidad);
+    }
+  };
 
   return (
     <div className="bg-gray-50 min-h-screen">
@@ -180,17 +220,58 @@ export default function ProductoDetallePage() {
                     ? `${producto.stock} unidades disponibles`
                     : 'Producto Agotado'}
                 </p>
+                
+                {/* Selector de cantidad */}
+                {hayStock && (
+                  <div className="flex items-center gap-4 p-4 bg-gray-50 rounded-lg">
+                    <span className="text-sm font-medium text-gray-700">Cantidad:</span>
+                    <div className="flex items-center gap-3">
+                      <button
+                        onClick={() => handleCantidadChange(cantidad - 1)}
+                        disabled={cantidad <= 1}
+                        className="w-10 h-10 flex items-center justify-center rounded-full border border-gray-300 hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed"
+                      >
+                        -
+                      </button>
+                      <span className="text-lg font-medium w-12 text-center">
+                        {cantidad}
+                      </span>
+                      <button
+                        onClick={() => handleCantidadChange(cantidad + 1)}
+                        disabled={cantidad >= producto.stock}
+                        className="w-10 h-10 flex items-center justify-center rounded-full border border-gray-300 hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed"
+                      >
+                        +
+                      </button>
+                    </div>
+                  </div>
+                )}
+                
                 <button
-                  disabled={!hayStock}
+                  onClick={handleAgregarCarrito}
+                  disabled={!hayStock || agregandoCarrito}
                   className="w-full px-6 py-4 bg-blue-600 text-white text-lg font-bold rounded-xl shadow-lg hover:bg-blue-700 transition-colors duration-200 disabled:bg-gray-400 disabled:cursor-not-allowed"
                 >
-                  Añadir al carrito
+                  {agregandoCarrito ? "Agregando..." : "Añadir al carrito"}
                 </button>
               </div>
             </div>
           </div>
         </div>
       </div>
+
+      <ConfirmDialog
+        open={showDialog}
+        title="Acción de Cliente"
+        message="Solo los usuarios con rol de cliente pueden agregar productos al carrito. ¿Deseas iniciar sesión como cliente?"
+        confirmText="Iniciar Sesión"
+        cancelText="Cancelar"
+        onConfirm={() => {
+          setShowDialog(false);
+          navigate("/login");
+        }}
+        onCancel={() => setShowDialog(false)}
+      />
     </div>
   );
 }

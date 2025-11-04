@@ -16,7 +16,7 @@ export default function MetodosPagoIndexPage() {
   function cargar() {
     setLoading(true);
     setError("");
-    api.get("/api/metodos/")
+    api.get("/api/ventas/metodos/")
       .then(data => {
         setMetodosPago(Array.isArray(data) ? data : []);
       })
@@ -52,7 +52,7 @@ export default function MetodosPagoIndexPage() {
   function confirmDelete() {
     if (!deleteMetodo) return;
     setLoading(true);
-    api.del(`/api/metodos/${deleteMetodo.id}/`)
+    api.del(`/api/ventas/metodos/${deleteMetodo.id}/`)
       .then(() => {
         setDeleteMetodo(null); 
         cargar(); 

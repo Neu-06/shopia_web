@@ -19,7 +19,7 @@ export default function MetodoPagoEditPage() {
 
     setLoading(true);
     setError("");
-    api.get(`/api/metodos/${id}/`)
+    api.get(`/api/ventas/metodos/${id}/`)
       .then(data => {
         setInitialData(data); 
       })
@@ -40,7 +40,7 @@ export default function MetodoPagoEditPage() {
 
     setLoading(true);
     setError("");
-    api.put(`/api/metodos/${id}/`, data) 
+    api.put(`/api/ventas/metodos/${id}/`, data)
       .then(() => {
         navigate("/dashboard/pagos");
       })

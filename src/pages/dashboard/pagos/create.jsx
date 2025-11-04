@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState} from "react";
 import { useNavigate } from "react-router-dom"; 
 import { api } from "../../../services/apiClient.js";
 import MetodosPagoForm from "../../../components/dashboard/PagosForm.jsx"
@@ -13,7 +13,7 @@ export default function MetodoPagoCreatePage() {
   function handleSubmit(data) {
     setLoading(true);
     setError("");
-    api.post("/api/metodos/", data) 
+    api.post("/api/ventas/metodos/", data) 
       .then(() => {
         navigate("/dashboard/pagos");
       })
