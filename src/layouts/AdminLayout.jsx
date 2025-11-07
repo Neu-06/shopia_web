@@ -31,6 +31,15 @@ const menu = [
       {nombre:"Ventas", ruta:"/dashboard/ventas"}
     ]
   },
+
+  {
+    grupo:"Reportes",
+    icono:"📈",
+    opciones:[
+      {nombre:"Reportes de ventas", ruta:"/dashboard/reportes/ventas"},
+      {nombre:"Reportes de clientes", ruta:"/dashboard/reportes/clientes"}
+    ]
+  },
 ];
 
 export default function AdminLayout() {

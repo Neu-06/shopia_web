@@ -54,6 +54,10 @@ import MetodoPagoEditPage from "../pages/dashboard/pagos/edit.jsx";
 
 import ErrorBoundary from "../components/ErrorBoundary";
 
+import PaginaReportesVentas from "../components/Reportes/indexReportesVentas.jsx";
+import PaginaReportesClientes from "../components/Reportes/indexReportesClientes.jsx";
+import DashboardReportePage from "../components/dashboard/DashboardReportePage.jsx";
+
 export const router = createBrowserRouter([
   {
     path: "/",
@@ -102,7 +106,10 @@ export const router = createBrowserRouter([
       {path:"pagos",element:<MetodosPagoIndexPage/>},
       {path:"pagos/create",element:<MetodoPagoCreatePage/>},
       {path:"pagos/edit/:id",element:<MetodoPagoEditPage/>},
-      { path: "ventas", element: <VentaLogPage /> }
+      {path: "ventas", element: <VentaLogPage /> },
+      {path:"reportes/ventas",element:<PaginaReportesVentas/>},
+      {path:"reportes/clientes",element:<PaginaReportesClientes/>},
+      {path:"reportes/dash/:reporteId",element:<DashboardReportePage/>},
     ],
   },
   {
