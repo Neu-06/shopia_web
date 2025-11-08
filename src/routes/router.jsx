@@ -36,6 +36,7 @@ import CategoriaProductos from "../pages/ecommerce/tienda/CategoriaProductos.jsx
 import Checkout from "../pages/ecommerce/tienda/Checkout.jsx";
 import ResumenVenta from "../pages/ecommerce/tienda/ResumenVenta.jsx";
 import CompraExitosa from "../pages/ecommerce/tienda/CompraExitosa.jsx";
+import BusquedaProductosPage from "../pages/ecommerce/tienda/CatalogoPorPrecios.jsx"
 
 import ErrorBoundaryPage from "../pages/ErrorBoundaryPage.jsx";
 import ProtectedRoute from "../components/routing/ProtectedRoute.jsx";
@@ -54,8 +55,8 @@ import MetodoPagoEditPage from "../pages/dashboard/pagos/edit.jsx";
 
 import ErrorBoundary from "../components/ErrorBoundary";
 
-import PaginaReportesVentas from "../pages/dashboard/Reportes/indexReportesClientes.jsx";
-import PaginaReportesClientes from "../pages/dashboard/Reportes/indexReportesVentas.jsx";
+import PaginaReportesClientes from "../pages/dashboard/Reportes/indexReportesClientes.jsx";
+import PaginaReportesVentas from "../pages/dashboard/Reportes/indexReportesVentas.jsx";
 import DashboardReportePage from "../components/dashboard/DashboardReportePage.jsx";
 
 export const router = createBrowserRouter([
@@ -71,7 +72,8 @@ export const router = createBrowserRouter([
       { path: "login", element: <Login /> },
       { path: "register", element: <Register /> },
       { path: "categoria/:id", element: <CategoriaProductos /> },
-      { path: "producto/:id", element: <ProductoDetallePage /> }
+      { path: "producto/:id", element: <ProductoDetallePage /> },
+      { path: "catalogo/buscar", element:<BusquedaProductosPage/>}
     ],
   },
   {

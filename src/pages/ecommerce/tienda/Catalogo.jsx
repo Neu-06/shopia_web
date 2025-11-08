@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import { api } from "../../../services/apiClient.js";
 import { useNavigate } from "react-router-dom";
 import ProductoCard from "../../../components/ecommerce/ProductoCard";
-import VoiceCommandButton from "../../../components/Reportes/reconocimieto_voz.jsx"
+import VoiceCommandButton from "../../../pages/dashboard/Reportes/reconocimieto_voz.jsx"
 
 export default function CatalogoProductos() {
   const [catalogo, setCatalogo] = useState([]);

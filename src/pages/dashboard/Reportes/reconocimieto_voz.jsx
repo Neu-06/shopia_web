@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Mic, Loader2, AlertCircle } from 'lucide-react';
-import {api} from '../../services/apiClient';
+import {api} from '../../../services/apiClient';
 import axios from 'axios';
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE;//"http://127.0.0.1:8000/api";
