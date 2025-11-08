@@ -54,8 +54,8 @@ import MetodoPagoEditPage from "../pages/dashboard/pagos/edit.jsx";
 
 import ErrorBoundary from "../components/ErrorBoundary";
 
-import PaginaReportesVentas from "../components/Reportes/indexReportesVentas.jsx";
-import PaginaReportesClientes from "../components/Reportes/indexReportesClientes.jsx";
+import PaginaReportesVentas from "../pages/dashboard/Reportes/indexReportesClientes.jsx";
+import PaginaReportesClientes from "../pages/dashboard/Reportes/indexReportesVentas.jsx";
 import DashboardReportePage from "../components/dashboard/DashboardReportePage.jsx";
 
 export const router = createBrowserRouter([

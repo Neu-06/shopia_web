@@ -51,7 +51,7 @@ export default function PaginaReportesVentas() {
         try {
           const errorBlobText = await e.response.data.text();
           errorMsg = errorBlobText;
-        } catch (readError) {
+        } catch {
           errorMsg = "Error indescifrable al descargar el archivo."
         }
       } else if (e.response && e.response.data) {

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'shopia-v1.0.6';
+const CACHE_NAME = 'shopia-v1.0.9';
 const urlsToCache = [
   '/',
   '/manifest.json',

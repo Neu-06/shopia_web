@@ -168,8 +168,8 @@ export default function VoiceCommandButton({variant = 'default'}) {
           setError("No se pudo procesar el comando. Revisa la consola.");
         }
         setFeedback("");
-S     }
-    };
+      };
+    }
 
     //manejo de errores de voz
     recognition.onerror = (event) => {
