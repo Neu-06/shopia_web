@@ -17,7 +17,7 @@ if (SpeechRecognition) {
   recognition.maxAlternatives = 1;
 }
 
-export default function VoiceCommandButton() {
+export default function VoiceCommandButton({variant = 'default'}) {
   const [isListening, setIsListening] = useState(false);
   const [error, setError] = useState("");
   const [feedback, setFeedback] = useState("");
@@ -93,7 +93,7 @@ export default function VoiceCommandButton() {
     console.log("[DEBUG] Iniciando reconocimiento de voz...");
     setIsListening(true);
     setError("");
-    setFeedback("🎤 Escuchando... (ej: 'reporte de citas de ayer')");
+    setFeedback("Escuchando... ");
 
     try {
       recognition.start();
@@ -208,33 +208,65 @@ S     }
     );
   }
 
-  return (
-    <div className="w-full">
-      <button
-        onClick={handleVoiceCommand}
-        className={`w-full flex items-center justify-center gap-3 px-6 py-3 rounded-lg transition-colors font-semibold shadow-lg
-          ${isListening 
-            ? 'bg-red-500 hover:bg-red-600 text-white shadow-red-300' 
-            : 'bg-blue-600 hover:bg-blue-700 text-white shadow-blue-300'
-          }`}
-      >
-        {isListening ? (
-          <Loader2 size={22} className="animate-spin" />
-        ) : (
-          <Mic size={22} />
-        )}
-        <span>{isListening ? 'Detener' : 'Comando de Voz'}</span>
-      </button>
-
-      <div className="h-4 mt-2 text-center">
-        {feedback && !error && (
-          <p className="text-sm text-gray-600">{feedback}</p>
-        )}
-        {error && (
-          <p className="text-sm text-red-600">{error}</p>
-        )}
+  if (variant === 'fab') {
+    return (
+      <div className="w-16 h-16 relative">
+        <button
+          onClick={handleVoiceCommand}
+          className={`w-16 h-16 rounded-full flex items-center justify-center transition-all duration-300
+            ${isListening 
+              ? 'bg-red-500 hover:bg-red-600 text-white shadow-lg shadow-red-300 scale-110' 
+              : 'bg-blue-600 hover:bg-blue-700 text-white shadow-lg shadow-blue-300'
+            }`}
+          aria-label={isListening ? "Detener reconocimiento" : "Iniciar comando de voz"}
+        >
+          {isListening ? (
+            <Loader2 size={24} className="animate-spin" />
+          ) : (
+            <Mic size={24} />
+          )}
+        </button>
+        <div className="absolute bottom-full mb-2 w-72 left-1/2 -translate-x-1/2">
+          {feedback && !error && (
+            <p className="text-sm text-gray-700 bg-white p-3 rounded-lg shadow-lg text-center"></p>
+          )}
+          {error && (
+            <p className="text-sm text-red-600 bg-red-50 p-3 rounded-lg shadow-lg text-center font-medium">{error}</p>
+          )}
+        </div>
       </div>
-    </div>
-  );
+    );
+  }
+
+  //Estilo default
+  return (
+    <div className="w-full">
+      <button
+        onClick={handleVoiceCommand}
+        className={`w-full flex items-center justify-center gap-3 px-6 py-3 rounded-lg transition-colors font-semibold shadow-lg
+          ${isListening 
+            ? 'bg-red-500 hover:bg-red-600 text-white shadow-red-300' 
+            : 'bg-blue-600 hover:bg-blue-700 text-white shadow-blue-300'
+          }`}
+      >
+        {isListening ? (
+          <Loader2 size={22} className="animate-spin" />
+        ) : (
+          <Mic size={22} />
+        )}
+        <span>{isListening ? 'Detener' : 'Comando de Voz'}</span>
+      </button>
+
+      
+      <div className="h-4 mt-2 text-center">
+        {feedback && !error && (
+          <p className="text-sm text-gray-600">{feedback}</p>
+        )}
+        {error && (
+          <p className="text-sm text-red-600">{error}</p>
+        )}
+      </div>
+    </div>
+  );
 }
 
