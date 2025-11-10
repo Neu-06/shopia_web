@@ -1,139 +1,254 @@
-import { Link } from "react-router-dom";
+import { useEffect, useState } from "react";
 import { getUser } from "../../services/auth.js";
+import { api } from "../../services/apiClient.js";
+import StatCard from "../../components/dashboard/StatCard.jsx";
+import PrediccionesChart from "../../components/dashboard/PrediccionesChart.jsx";
+import CrecimientoChart from "../../components/dashboard/CrecimientoChart.jsx";
+import TopProductos from "../../components/dashboard/TopProductos.jsx";
+import DialogoGenerarPrediccion from '../../components/ui/DialogoGenerarPrediccion.jsx';
+import ToastNotification from '../../components/ui/ToastNotification.jsx';
 
 export default function DashboardHome() {
   const user = getUser();
-  
-  const stats = [
-    { label: "Usuarios Registrados", value: "1,247", icon: "👥", color: "blue" },
-    { label: "Productos Activos", value: "892", icon: "📦", color: "green" },
-    { label: "Ventas del Mes", value: "$24,567", icon: "💰", color: "yellow" },
-    { label: "Pedidos Pendientes", value: "34", icon: "📋", color: "red" },
-  ];
 
-  const quickActions = [
-    {
-      title: "Gestión de Usuarios",
-      description: "Administra usuarios, roles y permisos del sistema",
-      icon: "👥",
-      color: "from-blue-500 to-blue-700",
-      link: "/dashboard/usuarios"
-    },
-    {
-      title: "Productos",
-      description: "Gestiona el catálogo de productos y categorías",
-      icon: "📦", 
-      color: "from-green-500 to-green-700",
-      link: "/dashboard/productos"
-    },
-    {
-      title: "Ventas y Pedidos",
-      description: "Supervisa pedidos, facturación y reportes de ventas",
-      icon: "🛒",
-      color: "from-purple-500 to-purple-700", 
-      link: "/dashboard/ventas"
-    },
-    {
-      title: "Marketing",
-      description: "Campañas, cupones y promociones para impulsar ventas",
-      icon: "📢",
-      color: "from-pink-500 to-pink-700",
-      link: "/dashboard/marketing"
-    },
-    {
-      title: "Configuración",
-      description: "Ajustes generales, métodos de pago y envío",
-      icon: "⚙️",
-      color: "from-gray-500 to-gray-700",
-      link: "/dashboard/configuracion"
-    },
-    {
-      title: "Analíticas",
-      description: "Reportes detallados y métricas de rendimiento",
-      icon: "📊",
-      color: "from-indigo-500 to-indigo-700",
-      link: "/dashboard/analytics"
+  const [loading, setLoading] = useState(true);
+  const [generando, setGenerando] = useState(false);
+  const [showDialog, setShowDialog] = useState(false);
+  
+  // Toast para notificaciones
+  const [toast, setToast] = useState({ open: false, message: '', color: 'red' });
+
+  const [stats, setStats] = useState({
+    usuarios: 0,
+    productos: 0,
+    ventasMes: 0,
+    prediccionesActivas: 0,
+  });
+
+  const [topProductos, setTopProductos] = useState([]);
+  const [resumen, setResumen] = useState(null);
+
+  // Key para forzar refresco de gráficas
+  const [chartsKey, setChartsKey] = useState(0);
+
+  // Cargar todos los datos
+  const cargarDatos = async () => {
+    setLoading(true);
+    try {
+      const [usuariosRes, productosRes, topRes, resumenRes] = await Promise.all([
+        api.get("/api/cuenta/usuarios/").catch(() => ({ results: [] })),
+        api.get("/api/productos/").catch(() => ({ results: [] })),
+        api.get("/api/predicciones/productos-top/top-10/").catch(() => ({ top_10: [] })),
+        api.get("/api/predicciones/ventas/resumen/").catch(() => null),
+      ]);
+
+      // Filtrar usuarios activos (estado=true)
+      const usuariosActivos = usuariosRes.results?.filter(u => u.estado === true) || [];
+      
+      // Filtrar productos activos (estado=true)
+      const productosActivos = productosRes.results?.filter(p => p.estado === true) || [];
+
+      setStats({
+        usuarios: usuariosActivos.length,
+        productos: productosActivos.length,
+        ventasMes: resumenRes?.prediccion_total?.monto_estimado ?? 0,
+        prediccionesActivas: resumenRes?.top_categorias?.length ?? 0,
+      });
+
+      setTopProductos(topRes.top_10 ?? []);
+      setResumen(resumenRes);
+      
+      // Forzar refresco de gráficas
+      setChartsKey(prev => prev + 1);
+
+    } catch {
+      setToast({ 
+        open: true, 
+        message: 'Error al cargar datos del dashboard', 
+        color: 'red' 
+      });
+    } finally {
+      setLoading(false);
     }
-  ];
+  };
+
+  // 🔄 REGENERAR TODO EL SISTEMA DE PREDICCIONES
+  const handleRegenerarPredicciones = async () => {
+    setGenerando(true);
+
+    try {
+      const result = await api.post("/api/predicciones/ventas/generar-nueva/", {});
+
+      setToast({
+        open: true,
+        message: `✅ Predicciones regeneradas! Período: ${result.periodo}`,
+        color: 'green'
+      });
+
+      // Recarga todos los datos del dashboard
+      await cargarDatos();
+      
+    } catch (error) {
+      setToast({
+        open: true,
+        message: `❌ Error: ${error.message || 'Error desconocido'}`,
+        color: 'red'
+      });
+    } finally {
+      setGenerando(false);
+      setShowDialog(false);
+    }
+  };
+
+  useEffect(() => {
+    cargarDatos();
+    /// eslint-disable-next-line
+  }, []);
+
+  const formatCurrency = (value) => {
+    return `Bs ${value?.toLocaleString("es-BO", {
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 0,
+    })}`;
+  };
 
   return (
-    <div className="p-6 space-y-8">
-      {/* Header de bienvenida */}
-      <div className="bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600 rounded-2xl p-8 text-white">
-        <div className="flex flex-col md:flex-row items-center justify-between">
+    <div className="p-4 md:p-6 space-y-6 md:space-y-8">
+      {/* Header con botón de regeneración */}
+      <div className="bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600 rounded-2xl p-6 md:p-8 text-white shadow-xl">
+        <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
           <div>
-            <h1 className="text-3xl font-bold mb-2">
-              ¡Bienvenido de vuelta, {user?.nombre || 'Administrador'}! 🚀
+            <h1 className="text-2xl md:text-3xl font-bold mb-2">
+              ¡Bienvenido, {user?.nombre || "Administrador"}!
             </h1>
-            <p className="text-blue-100 text-lg">
-              Tu plataforma de ecommerce está funcionando perfectamente
+            <p className="text-blue-100 text-sm md:text-base">
+              Dashboard de Predicciones con IA
             </p>
           </div>
+          <button
+            onClick={() => setShowDialog(true)}
+            disabled={generando || loading}
+            className="bg-white text-purple-600 px-6 py-3 rounded-lg font-semibold hover:bg-purple-50 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2 w-full md:w-auto justify-center shadow-md hover:shadow-lg transform hover:scale-105 transition-all"
+          >
+            {generando ? (
+              <>
+                <svg className="w-5 h-5 animate-spin" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.418 2A8.001 8.001 0 114.582 9M4 4l16 16" />
+                </svg>
+                Regenerando...
+              </>
+            ) : (
+              <>
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.418 2A8.001 8.001 0 114.582 9M4 4l16 16" />
+                </svg>
+                Regenerar Predicciones
+              </>
+            )}
+          </button>
         </div>
       </div>
 
-      {/* Estadísticas rápidas */}
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
-        {stats.map((stat, idx) => (
-          <div key={idx} className="bg-white rounded-xl shadow-sm border p-6 hover:shadow-md transition-shadow">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm font-medium text-gray-600 mb-1">{stat.label}</p>
-                <p className="text-2xl font-bold text-gray-900">{stat.value}</p>
-              </div>
-              <div className={`text-4xl bg-${stat.color}-50 p-3 rounded-xl`}>
-                {stat.icon}
-              </div>
-            </div>
-          </div>
-        ))}
+      {/* Diálogo de confirmación */}
+      <DialogoGenerarPrediccion
+        open={showDialog}
+        loading={generando}
+        onConfirm={handleRegenerarPredicciones}
+        onCancel={() => setShowDialog(false)}
+      />
+
+      {/* Toast de notificaciones */}
+      <ToastNotification
+        open={toast.open}
+        message={toast.message}
+        color={toast.color}
+        onClose={() => setToast({ ...toast, open: false })}
+        duration={5000}
+      />
+
+      {/* Stats Cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 md:gap-6">
+        <StatCard
+          label="Usuarios Activos"
+          value={stats.usuarios.toLocaleString()}
+          color="blue"
+          loading={loading}
+        />
+        <StatCard
+          label="Productos Activos"
+          value={stats.productos.toLocaleString()}
+          color="green"
+          loading={loading}
+        />
+        <StatCard
+          label="Ventas Estimadas"
+          value={formatCurrency(stats.ventasMes)}
+          color="yellow"
+          loading={loading}
+        />
+        <StatCard
+          label="Predicciones Activas"
+          value={stats.prediccionesActivas.toLocaleString()}
+          color="purple"
+          loading={loading}
+        />
       </div>
 
-      {/* Acciones rápidas */}
-      <div>
-        <h2 className="text-2xl font-bold text-gray-800 mb-6 flex items-center gap-3">
-          <span className="text-3xl">⚡</span>
-          Acceso Rápido
-        </h2>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {quickActions.map((action, idx) => (
-            <Link 
-              key={idx}
-              to={action.link} 
-              className="group relative bg-white rounded-xl shadow-sm border overflow-hidden hover:shadow-lg hover:scale-105 transition-all duration-300"
-            >
-              <div className={`absolute inset-0 bg-gradient-to-br ${action.color} opacity-5 group-hover:opacity-10 transition-opacity`}></div>
-              <div className="relative p-6">
-                <div className="flex items-start justify-between mb-4">
-                  <div className={`text-4xl bg-gradient-to-br ${action.color} bg-clip-text text-transparent bg-white/20 backdrop-blur-sm p-3 rounded-xl shadow-sm`}>
-                    {action.icon}
-                  </div>
-                  <svg className="w-5 h-5 text-gray-400 group-hover:text-gray-600 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-                  </svg>
-                </div>
-                <h3 className="text-lg font-semibold text-gray-900 mb-2 group-hover:text-gray-700 transition-colors">
-                  {action.title}
-                </h3>
-                <p className="text-sm text-gray-600 leading-relaxed">
-                  {action.description}
+      {/* Gráficas principales con key para forzar refresco */}
+      <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
+        <PrediccionesChart key={`pred-${chartsKey}`} />
+        <CrecimientoChart key={`crec-${chartsKey}`} />
+      </div>
+
+      {/* Top productos + Resumen */}
+      <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
+        <div className="xl:col-span-2">
+          <TopProductos productos={topProductos} />
+        </div>
+        <div className="bg-gradient-to-br from-indigo-500 to-purple-600 rounded-xl shadow-lg p-6 text-white">
+          <h3 className="text-lg font-semibold mb-4 flex items-center gap-2">
+            Resumen del Próximo Mes
+          </h3>
+          {resumen?.prediccion_total ? (
+            <div className="space-y-4">
+              <div>
+                <p className="text-sm opacity-90 mb-1">Ventas Totales Estimadas</p>
+                <p className="text-3xl font-bold">
+                  {formatCurrency(resumen.prediccion_total.monto_estimado)}
                 </p>
               </div>
-            </Link>
-          ))}
-        </div>
-      </div>
-
-      {/* Footer informativo */}
-      <div className="bg-gray-50 rounded-xl p-6 border">
-        <div className="flex items-center gap-4">
-          <span className="text-3xl">💡</span>
-          <div>
-            <h3 className="font-semibold text-gray-800 mb-1">¿Necesitas ayuda?</h3>
-            <p className="text-sm text-gray-600">
-              Consulta la documentación o contacta al equipo de soporte técnico para resolver cualquier duda.
-            </p>
-          </div>
+              <div>
+                <p className="text-sm opacity-90 mb-1">Productos Estimados</p>
+                <p className="text-2xl font-semibold">
+                  {resumen.prediccion_total.cantidad_estimada?.toLocaleString() || 0} unidades
+                </p>
+              </div>
+              <div className="pt-4 border-t border-white/20">
+                <p className="text-sm opacity-90 mb-2">Top Categorías</p>
+                <div className="space-y-2">
+                  {resumen.top_categorias?.slice(0, 3).map((cat, idx) => (
+                    <div key={idx} className="flex justify-between text-sm">
+                      <span className="truncate mr-2">{cat.categoria_nombre}</span>
+                      <span className="font-semibold whitespace-nowrap">
+                        {formatCurrency(cat.monto_estimado)}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          ) : (
+            <div className="text-center py-8">
+              <p className="text-sm opacity-90 mb-3">No hay predicciones disponibles</p>
+              <button
+                onClick={() => setShowDialog(true)}
+                disabled={generando}
+                className="text-sm bg-white/20 hover:bg-white/30 px-4 py-2 rounded-lg transition-colors"
+              >
+                Generar Ahora
+              </button>
+            </div>
+          )}
         </div>
       </div>
     </div>
