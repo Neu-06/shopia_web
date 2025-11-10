@@ -35,6 +35,14 @@ self.addEventListener('activate', (event) => {
 
 // Estrategia: Network First, luego Cache
 self.addEventListener('fetch', (event) => {
+  // Solo cachear peticiones GET y que no sean de extensiones
+  if (
+    event.request.method !== 'GET' ||
+    event.request.url.startsWith('chrome-extension://')
+  ) {
+    return;
+  }
+
   event.respondWith(
     fetch(event.request)
       .then((response) => {
