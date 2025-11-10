@@ -5,8 +5,8 @@ import StatCard from "../../components/dashboard/StatCard.jsx";
 import PrediccionesChart from "../../components/dashboard/PrediccionesChart.jsx";
 import CrecimientoChart from "../../components/dashboard/CrecimientoChart.jsx";
 import TopProductos from "../../components/dashboard/TopProductos.jsx";
-import DialogoGenerarPrediccion from '../../components/ui/DialogoGenerarPrediccion.jsx';
-import ToastNotification from '../../components/ui/ToastNotification.jsx';
+import DialogoGenerarPrediccion from "../../components/ui/DialogoGenerarPrediccion.jsx";
+import ToastNotification from "../../components/ui/ToastNotification.jsx";
 
 export default function DashboardHome() {
   const user = getUser();
@@ -14,9 +14,11 @@ export default function DashboardHome() {
   const [loading, setLoading] = useState(true);
   const [generando, setGenerando] = useState(false);
   const [showDialog, setShowDialog] = useState(false);
-  
-  // Toast para notificaciones
-  const [toast, setToast] = useState({ open: false, message: '', color: 'red' });
+  const [toast, setToast] = useState({
+    open: false,
+    message: "",
+    color: "red",
+  });
 
   const [stats, setStats] = useState({
     usuarios: 0,
@@ -27,29 +29,37 @@ export default function DashboardHome() {
 
   const [topProductos, setTopProductos] = useState([]);
   const [resumen, setResumen] = useState(null);
-
-  // Key para forzar refresco de gráficas
   const [chartsKey, setChartsKey] = useState(0);
 
   // Cargar todos los datos
   const cargarDatos = async () => {
     setLoading(true);
     try {
-      const [usuariosRes, productosRes, topRes, resumenRes] = await Promise.all([
-        api.get("/api/cuenta/usuarios/").catch(() => ({ results: [] })),
-        api.get("/api/productos/").catch(() => ({ results: [] })),
+      const [
+        categoriasRes,
+        productosRes,
+        topRes,
+        resumenRes
+      ] = await Promise.all([
+        api.get("/api/categorias/").catch(() => ({ data: [] })), // <-- ahora categorías
+        api.get("/api/productos/").catch(() => ({ data: [] })),
         api.get("/api/predicciones/productos-top/top-10/").catch(() => ({ top_10: [] })),
         api.get("/api/predicciones/ventas/resumen/").catch(() => null),
       ]);
 
-      // Filtrar usuarios activos (estado=true)
-      const usuariosActivos = usuariosRes.results?.filter(u => u.estado === true) || [];
-      
+      // Determinar si es array directo o tiene results
+      const categoriasArray = Array.isArray(categoriasRes)
+        ? categoriasRes
+        : categoriasRes.results || categoriasRes.data || [];
+      const productosArray = Array.isArray(productosRes)
+        ? productosRes
+        : productosRes.results || productosRes.data || [];
+
       // Filtrar productos activos (estado=true)
-      const productosActivos = productosRes.results?.filter(p => p.estado === true) || [];
+      const productosActivos = productosArray.filter((p) => p.estado === true);
 
       setStats({
-        usuarios: usuariosActivos.length,
+        usuarios: categoriasArray.length, // <-- ahora muestra cantidad de categorías
         productos: productosActivos.length,
         ventasMes: resumenRes?.prediccion_total?.monto_estimado ?? 0,
         prediccionesActivas: resumenRes?.top_categorias?.length ?? 0,
@@ -57,15 +67,12 @@ export default function DashboardHome() {
 
       setTopProductos(topRes.top_10 ?? []);
       setResumen(resumenRes);
-      
-      // Forzar refresco de gráficas
-      setChartsKey(prev => prev + 1);
-
+      setChartsKey((prev) => prev + 1);
     } catch {
-      setToast({ 
-        open: true, 
-        message: 'Error al cargar datos del dashboard', 
-        color: 'red' 
+      setToast({
+        open: true,
+        message: "Error al cargar datos del dashboard",
+        color: "red",
       });
     } finally {
       setLoading(false);
@@ -77,22 +84,24 @@ export default function DashboardHome() {
     setGenerando(true);
 
     try {
-      const result = await api.post("/api/predicciones/ventas/generar-nueva/", {});
+      const result = await api.post(
+        "/api/predicciones/ventas/generar-nueva/",
+        {}
+      );
 
       setToast({
         open: true,
         message: `✅ Predicciones regeneradas! Período: ${result.periodo}`,
-        color: 'green'
+        color: "green",
       });
 
       // Recarga todos los datos del dashboard
       await cargarDatos();
-      
     } catch (error) {
       setToast({
         open: true,
-        message: `❌ Error: ${error.message || 'Error desconocido'}`,
-        color: 'red'
+        message: `❌ Error: ${error.message || "Error desconocido"}`,
+        color: "red",
       });
     } finally {
       setGenerando(false);
@@ -132,15 +141,35 @@ export default function DashboardHome() {
           >
             {generando ? (
               <>
-                <svg className="w-5 h-5 animate-spin" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.418 2A8.001 8.001 0 114.582 9M4 4l16 16" />
+                <svg
+                  className="w-5 h-5 animate-spin"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M4 4v5h.582m15.418 2A8.001 8.001 0 114.582 9M4 4l16 16"
+                  />
                 </svg>
                 Regenerando...
               </>
             ) : (
               <>
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.418 2A8.001 8.001 0 114.582 9M4 4l16 16" />
+                <svg
+                  className="w-5 h-5"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M4 4v5h.582m15.418 2A8.001 8.001 0 114.582 9M4 4l16 16"
+                  />
                 </svg>
                 Regenerar Predicciones
               </>
@@ -169,7 +198,7 @@ export default function DashboardHome() {
       {/* Stats Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 md:gap-6">
         <StatCard
-          label="Usuarios Activos"
+          label="Categorías de Productos"
           value={stats.usuarios.toLocaleString()}
           color="blue"
           loading={loading}
@@ -212,7 +241,9 @@ export default function DashboardHome() {
           {resumen?.prediccion_total ? (
             <div className="space-y-4">
               <div>
-                <p className="text-sm opacity-90 mb-1">Ventas Totales Estimadas</p>
+                <p className="text-sm opacity-90 mb-1">
+                  Ventas Totales Estimadas
+                </p>
                 <p className="text-3xl font-bold">
                   {formatCurrency(resumen.prediccion_total.monto_estimado)}
                 </p>
@@ -220,7 +251,9 @@ export default function DashboardHome() {
               <div>
                 <p className="text-sm opacity-90 mb-1">Productos Estimados</p>
                 <p className="text-2xl font-semibold">
-                  {resumen.prediccion_total.cantidad_estimada?.toLocaleString() || 0} unidades
+                  {resumen.prediccion_total.cantidad_estimada?.toLocaleString() ||
+                    0}{" "}
+                  unidades
                 </p>
               </div>
               <div className="pt-4 border-t border-white/20">
@@ -228,7 +261,9 @@ export default function DashboardHome() {
                 <div className="space-y-2">
                   {resumen.top_categorias?.slice(0, 3).map((cat, idx) => (
                     <div key={idx} className="flex justify-between text-sm">
-                      <span className="truncate mr-2">{cat.categoria_nombre}</span>
+                      <span className="truncate mr-2">
+                        {cat.categoria_nombre}
+                      </span>
                       <span className="font-semibold whitespace-nowrap">
                         {formatCurrency(cat.monto_estimado)}
                       </span>
@@ -239,7 +274,9 @@ export default function DashboardHome() {
             </div>
           ) : (
             <div className="text-center py-8">
-              <p className="text-sm opacity-90 mb-3">No hay predicciones disponibles</p>
+              <p className="text-sm opacity-90 mb-3">
+                No hay predicciones disponibles
+              </p>
               <button
                 onClick={() => setShowDialog(true)}
                 disabled={generando}
