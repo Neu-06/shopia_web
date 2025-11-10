@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Mic, Loader2, AlertCircle } from 'lucide-react';
+import { MicVocal,Mic, Loader2, AlertCircle, Send } from 'lucide-react';
 import {api} from '../../../services/apiClient';
 import axios from 'axios';
 
@@ -21,6 +21,7 @@ export default function VoiceCommandButton({variant = 'default'}) {
   const [isListening, setIsListening] = useState(false);
   const [error, setError] = useState("");
   const [feedback, setFeedback] = useState("");
+  const [tuEstadoDeTexto, setTuEstadoDeTexto] = useState("");
   const navigate = useNavigate();
 
   //constructor de los parametros
@@ -31,6 +32,23 @@ export default function VoiceCommandButton({variant = 'default'}) {
       url += `?${queryParams}`;
     }
     return url;
+  };
+
+  const handleGenerarReportePorPrompt = async (prompt)=>{
+    try {
+        const nlpResponse = await api.post('/api/reportes/comando_voz/', {
+          texto_comando: prompt,
+        });
+      const accion = nlpResponse;
+      if (accion && accion.accion === 'descargar') {
+          await descargarPdfPorVoz(accion.url, accion.fileName, accion.params);
+      }
+    }
+    catch(e){
+      error('error al generar el reporte por prompt'+e.message)
+    }
+
+    
   };
 
   //descarga por voz
@@ -70,27 +88,24 @@ export default function VoiceCommandButton({variant = 'default'}) {
       const queryParams = new URLSearchParams(params).toString();
       url += `?${queryParams}`;
     }
-    console.log(`[Voz DEBUG] Navegando a: ${url}`);
+    console.log(`Navegando a: ${url}`);
     navigate(url); 
   };
 
   const handleVoiceCommand = () => {
     if (!SpeechRecognition) {
       setError("Tu navegador no soporta el reconocimiento de voz.");
-      console.warn("[DEBUG] SpeechRecognition no está disponible.");
       return;
     }
 
     // Si ya está escuchando, detenerlo
     if (isListening) {
-      console.log("[DEBUG] Deteniendo reconocimiento manualmente.");
       recognition.stop();
       setIsListening(false);
       setFeedback("");
       return;
     }
 
-    console.log("[DEBUG] Iniciando reconocimiento de voz...");
     setIsListening(true);
     setError("");
     setFeedback("Escuchando... ");
@@ -105,63 +120,55 @@ export default function VoiceCommandButton({variant = 'default'}) {
     }
 
     recognition.onstart = () => {
-      console.log("[DEBUG] Reconocimiento iniciado.");
+      console.log("Reconocimiento iniciado.");
     };
 
     recognition.onspeechstart = () => {
-      console.log("[DEBUG] Detección de voz iniciada.");
-      setFeedback("🎙️ Capturando tu voz...");
+      setFeedback("Capturando tu voz...");
     };
 
     recognition.onspeechend = () => {
-      console.log("[DEBUG] Detección de voz terminada.");
+      console.log("Detección de voz terminada.");
       setFeedback("Procesando...");
     };
 
     recognition.onend = () => {
-      console.log("[DEBUG] Reconocimiento finalizado (onend).");
+      console.log("Reconocimiento finalizado (onend).");
       setIsListening(false);
       
     };
 
     recognition.onresult = async (event) => {
       const textoComando = event.results[0][0].transcript;
-      console.log(`[DEBUG] Texto reconocido: "${textoComando}"`);
       setFeedback(`Comando reconocido: "${textoComando}". Procesando...`);
 
       try {
-        console.log("[DEBUG] Enviando texto al backend para procesar...");
         const nlpResponse = await api.post('/api/reportes/comando_voz/', {
           texto_comando: textoComando,
         });
 
         const accion = nlpResponse; 
 
-        console.log("[DEBUG] Respuesta del backend:", accion);
-
+        
         if (accion && accion.accion === 'descargar') {
-          console.log(`[DEBUG] Acción: Descargar (${accion.fileName}) con params:`, accion.params);
-          await descargarPdfPorVoz(accion.url, accion.fileName, accion.params);
+          await descargarPdfPorVoz(accion.url, accion.fileName, accion.params);
         
         } else if (accion && accion.accion === 'navegar') {
-          console.log(`[DEBUG] Acción: Navegar a ${accion.url} con params:`, accion.params);
           setFeedback(`Navegando a ${accion.reporte_id}...`);
           navegarPorVoz(accion.url, accion.params);
         
         } else {
           if (accion && accion.error) {
-            console.warn(`[DEBUG] Error de NLP: ${accion.error}`);
             setError(accion.error);
             setFeedback("");
           } else {
-            console.warn("[DEBUG] Acción desconocida o fallida:", accion);
             setError("No se reconoció una acción válida.");
             setFeedback("");
           }
         }
 
       } catch (e) {
-        console.error("[ERROR] Fallo al procesar el comando:", e);
+        console.error("Fallo al procesar el comando:", e);
         if (e.message && (e.message.includes("Comando no reconocido") || e.message.includes("Servicio NLP"))) {
           setError(e.message);
         } else {
@@ -173,7 +180,7 @@ export default function VoiceCommandButton({variant = 'default'}) {
 
     //manejo de errores de voz
     recognition.onerror = (event) => {
-      console.error("[Voz ERROR] Reconocimiento de voz falló:", event.error);
+      console.error("Reconocimiento de voz falló:", event.error);
       switch (event.error) {
         case "no-speech":
           setFeedback("No se detectó voz. Intenta de nuevo.");
@@ -186,7 +193,7 @@ export default function VoiceCommandButton({variant = 'default'}) {
           setError("Permiso de micrófono denegado. Actívalo en el navegador.");
           break;
         case "aborted":
-          console.log("[DEBUG] Reconocimiento abortado.");
+          console.log("Reconocimiento abortado.");
           setFeedback(""); // Limpiar feedback si se aborta
           break;
         default:
@@ -223,7 +230,7 @@ export default function VoiceCommandButton({variant = 'default'}) {
           {isListening ? (
             <Loader2 size={24} className="animate-spin" />
           ) : (
-            <Mic size={24} />
+            <MicVocal size={24} />
           )}
         </button>
         <div className="absolute bottom-full mb-2 w-72 left-1/2 -translate-x-1/2">
@@ -238,7 +245,7 @@ export default function VoiceCommandButton({variant = 'default'}) {
     );
   }
 
-  //Estilo default
+  //Estilo default para la pagina de reoportes
   return (
     <div className="w-full">
       <button
@@ -256,6 +263,36 @@ export default function VoiceCommandButton({variant = 'default'}) {
         )}
         <span>{isListening ? 'Detener' : 'Comando de Voz'}</span>
       </button>
+      
+      
+      <div className="p-6 border-t border-gray-200">
+      <label 
+          htmlFor="prompt-texto" 
+          className="block text-lg font-semibold text-gray-800 mb-3"
+          >
+              O ingresa un prompt escrito
+      </label>
+    
+    <textarea 
+        id="prompt-texto"
+        name="prompt"
+        rows="3"
+        className="w-full p-3 border border-gray-300 rounded-xl shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
+        placeholder="Ejemplo: 'Generar reporte de ventas de ayer' ..."
+        value={tuEstadoDeTexto}
+        onChange={(e) => setTuEstadoDeTexto(e.target.value)}
+        
+    />
+    
+    <button 
+      onClick={()=>handleGenerarReportePorPrompt(tuEstadoDeTexto)}
+      className="mt-3 w-full flex items-center justify-center gap-2 px-5 py-2.5 text-white bg-blue-600 hover:bg-blue-700 rounded-lg shadow-md transition-colors font-semibold disabled:opacity-50"
+    >
+        <Send size={18} />   
+      <span>Generar reporte</span>
+    </button>
+  </div>
+      
 
       
       <div className="h-4 mt-2 text-center">
