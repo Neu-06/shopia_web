@@ -3,6 +3,7 @@ import { api } from "../../../services/apiClient";
 import { useNavigate, useParams } from "react-router-dom";
 import { useAuth } from "../../../hooks/useAuth"; 
 import ConfirmDialog from "../../../components/ui/dialogo";
+import VoiceCommandButton from "../../dashboard/Reportes/reconocimieto_voz";
 
 export default function ProductoDetallePage() {
   const [producto, setProducto] = useState(null);
@@ -259,6 +260,15 @@ export default function ProductoDetallePage() {
           </div>
         </div>
       </div>
+      <div className="fixed bottom-6 right-6 z-50 flex flex-col items-center gap-2">        
+            <VoiceCommandButton
+              variant='comprar'
+              productoId={producto.id}
+            />
+            <span className="px-3 py-1.5 bg-white text-gray-700 text-xs font-semibold rounded-lg shadow-lg border border-gray-200 hidden sm:block">          
+                Usa comandos de voz para AGREGAR AL CARRITO
+            </span>
+        </div>
 
       <ConfirmDialog
         open={showDialog}
