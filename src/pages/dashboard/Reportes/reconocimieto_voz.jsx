@@ -16,11 +16,14 @@ if (SpeechRecognition) {
   recognition.maxAlternatives = 1;
 }
 
+
+
 export default function VoiceCommandButton({ variant = 'default',productoId=null }) {
   const [isListening, setIsListening] = useState(false);
   const [error, setError] = useState("");
   const [feedback, setFeedback] = useState("");
   const [tuEstadoDeTexto, setTuEstadoDeTexto] = useState("");
+  const [EstadoDeTexto, setEstadoDeTexto] = useState("");
   const navigate = useNavigate();
 
   //constructor de los parametros
@@ -32,6 +35,30 @@ export default function VoiceCommandButton({ variant = 'default',productoId=null
     }
     return url;
   };
+
+
+  const handleRealizarCompraPrompt= async(prompt)=>{
+    if (!prompt) return; 
+
+    setFeedback("Procesando tu pedido...");
+    setError("");
+
+    try {
+      const response = await api.post('/api/ventas/vender/comprar/', {
+        prompt: prompt, 
+      });
+
+      setFeedback(`Exito ${response.cantidad} x ${response.producto_nombre} comprado.`);
+      setEstadoDeTexto(""); 
+
+    } catch (e) {
+      console.error("Error al procesar prompt:", e);
+      setError(e.message || "No se pudo procesar el pedido.");
+      setFeedback("");
+    }
+  }
+  
+
 
   const handleGenerarReportePorPrompt = async (prompt) => {
     const promptLower = prompt.toLowerCase();
@@ -50,8 +77,7 @@ export default function VoiceCommandButton({ variant = 'default',productoId=null
         promptLower.includes("finalizar compra")||
         promptLower.includes("pagar")){
           navigate('/cliente/checkout/')
-        }
-        //alert("Producto agregado al carrito.")
+        } 
       }
     }
     catch (e) {
@@ -256,41 +282,49 @@ export default function VoiceCommandButton({ variant = 'default',productoId=null
             <MicVocal size={24} />
           )}
         </button>
-        <div className="absolute bottom-full mb-2 w-72 left-1/2 -translate-x-1/2">
+        <div className={`absolute bottom-full mb-2 w-72 left-1/2 -translate-x-1/2 bg-white rounded-lg `}>
           {feedback && !error && (
-            <p className="text-sm text-gray-700 bg-white p-3 rounded-lg shadow-lg text-center"></p>
+            <p className="text-sm text-gray-700 bg-green-500 p-3 rounded-lg shadow-lg text-center">{feedback}</p>
           )}
           {error && (
             <p className="text-sm text-red-600 bg-red-50 p-3 rounded-lg shadow-lg text-center font-medium">{error}</p>
           )}
-        </div>
-
-        <div className="p-6 border-t border-gray-200">
-        <label
-          htmlFor="prompt-texto"
-          className="block text-lg font-semibold text-gray-800 mb-3"
-        >
-          O ingresa un prompt escrito
-        </label>
-
-        <textarea
-          id="prompt-texto"
-          name="prompt"
-          rows="3"
-          className="w-full p-3 border border-gray-300 rounded-xl shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
-          placeholder="Ejemplo: 'Generar reporte de ventas de ayer' ..."
-          value={tuEstadoDeTexto}
-          onChange={(e) => setTuEstadoDeTexto(e.target.value)}
-        />
-
-        <button
-          onClick={() => handleGenerarReportePorPrompt(tuEstadoDeTexto)}
-          className="mt-3 w-full flex items-center justify-center gap-2 px-5 py-2.5 text-white bg-blue-600 hover:bg-blue-700 rounded-lg shadow-md transition-colors font-semibold disabled:opacity-50"
-        >
-          <Send size={18} />
-          <span>Generar reporte</span>
-        </button>
-
+        
+        {!isListening && (
+          <form 
+            onSubmit={(e) => {
+              e.preventDefault();
+              handleRealizarCompraPrompt(EstadoDeTexto);
+            }}
+            className="mt-2" 
+          >
+            <label
+              htmlFor="prompt-texto-fab" 
+              className="block text-sm font-semibold text-gray-700 mb-2 sr-only" 
+            >
+              Ingresa un prompt escrito
+            </label>
+            
+            <div className="relative flex items-center">
+              <textarea
+                id="prompt-texto-fab"
+                name="prompt"
+                rows="2"  
+                className="w-full p-3 pr-12 border border-gray-300 rounded-xl shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
+                placeholder="Ejemplo: comprar lavadora samsung..."
+                value={EstadoDeTexto}
+                onChange={(e) => setEstadoDeTexto(e.target.value)}
+              />
+              <button
+                type="submit" 
+                className="absolute right-2 bottom-2 p-2 text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors"
+                aria-label="Enviar prompt escrito"
+              >
+                <Send size={18} />
+              </button>
+            </div>
+          </form>
+        )}
         </div>
       </div>
     );
