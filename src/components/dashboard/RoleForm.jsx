@@ -22,7 +22,7 @@ export default function RoleForm({ initialRole = null, onSubmit, onCancel, loadi
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-100 flex items-center justify-center py-10">
       <form
         onSubmit={handleSubmit}
-        className="w-full max-w-lg bg-white rounded-3xl border-2 border-blue-200 shadow-xl p-8 flex flex-col gap-8"
+        className="w-full max-w-lg bg-white rounded-3xl border-2 border-blue-200 shadow-xl p-4 sm:p-8 flex flex-col gap-8"
       >
         <div className="flex items-center gap-3 mb-4">
           <div className="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center">

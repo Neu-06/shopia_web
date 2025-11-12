@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { MicVocal, Mic, Loader2, AlertCircle, Send } from 'lucide-react';
+import { Mic, Loader2, AlertCircle, Send } from 'lucide-react';
 import { api } from '../../../services/apiClient';
 import axios from 'axios';
 
@@ -16,17 +16,14 @@ if (SpeechRecognition) {
   recognition.maxAlternatives = 1;
 }
 
-
-
-export default function VoiceCommandButton({ variant = 'default',productoId=null }) {
+export default function VoiceCommandButton() {
   const [isListening, setIsListening] = useState(false);
   const [error, setError] = useState("");
   const [feedback, setFeedback] = useState("");
   const [tuEstadoDeTexto, setTuEstadoDeTexto] = useState("");
-  const [EstadoDeTexto, setEstadoDeTexto] = useState("");
   const navigate = useNavigate();
 
-  //constructor de los parametros
+  // Constructor de los parámetros
   const buildUrlWithParams = (urlPath, params) => {
     let url = `${API_BASE_URL}${urlPath}`;
     if (params && Object.keys(params).length > 0) {
@@ -36,56 +33,25 @@ export default function VoiceCommandButton({ variant = 'default',productoId=null
     return url;
   };
 
-
-  const handleRealizarCompraPrompt= async(prompt)=>{
-    if (!prompt) return; 
-
-    setFeedback("Procesando tu pedido...");
-    setError("");
-
-    try {
-      const response = await api.post('/api/ventas/vender/comprar/', {
-        prompt: prompt, 
-      });
-
-      setFeedback(`Exito ${response.cantidad} x ${response.producto_nombre} comprado.`);
-      setEstadoDeTexto(""); 
-
-    } catch (e) {
-      console.error("Error al procesar prompt:", e);
-      setError(e.message || "No se pudo procesar el pedido.");
-      setFeedback("");
-    }
-  }
-  
-
-
   const handleGenerarReportePorPrompt = async (prompt) => {
-    const promptLower = prompt.toLowerCase();
     try {
       const nlpResponse = await api.post('/api/reportes/comando_voz/', {
         texto_comando: prompt,
       });
       const accion = nlpResponse;
+      
       if (accion && accion.accion === 'descargar') {
         await descargarPdfPorVoz(accion.url, accion.fileName, accion.params);
-      }else if(accion && accion.accion === 'AGREGAR_CARRITO'){
-        const cantidad = accion.params.cantidad || 1;
-        await agregarAlCarritoPorVoz(cantidad);
-        if(promptLower.includes("ir al carrito")||
-        promptLower.includes("finalizar la compra")||
-        promptLower.includes("finalizar compra")||
-        promptLower.includes("pagar")){
-          navigate('/cliente/checkout/')
-        } 
+      } else if (accion && accion.accion === 'navegar') {
+        setFeedback(`Navegando a ${accion.reporte_id}...`);
+        navegarPorVoz(accion.url, accion.params);
       }
-    }
-    catch (e) {
+    } catch (e) {
       setError('Error al generar el reporte por prompt: ' + e.message);
     }
   };
 
-  //descarga por voz
+  // Descarga por voz
   const descargarPdfPorVoz = async (urlPath, fileName, params) => {
     setFeedback(`Generando ${fileName}...`);
     try {
@@ -105,13 +71,13 @@ export default function VoiceCommandButton({ variant = 'default',productoId=null
       link.remove();
       URL.revokeObjectURL(fileURL);
       setFeedback(`Reporte de ${fileName} descargado.`);
-    } catch (e) {
+    } catch {
       setError("Error al descargar el archivo solicitado.");
       setFeedback("");
     }
   };
 
-  //navegar por voz pero con parametros
+  // Navegar por voz con parámetros
   const navegarPorVoz = (urlPath, params) => {
     let url = urlPath;
     if (params && Object.keys(params).length > 0) {
@@ -140,16 +106,14 @@ export default function VoiceCommandButton({ variant = 'default',productoId=null
 
     try {
       recognition.start();
-    } catch (e) {
+    } catch {
       setError("No se pudo iniciar el micrófono. ¿Ya está en uso?");
       setIsListening(false);
       setFeedback("");
       return;
     }
 
-    recognition.onstart = () => {
-      // Reconocimiento iniciado
-    };
+    recognition.onstart = () => {};
 
     recognition.onspeechstart = () => {
       setFeedback("Capturando tu voz...");
@@ -179,13 +143,7 @@ export default function VoiceCommandButton({ variant = 'default',productoId=null
         } else if (accion && accion.accion === 'navegar') {
           setFeedback(`Navegando a ${accion.reporte_id}...`);
           navegarPorVoz(accion.url, accion.params);
-        }else if(accion&& accion.accion === 'AGREGAR_CARRITO'){
-            const cantidad = accion.params.cantidad || 1;
-            await agregarAlCarritoPorVoz(cantidad);
-            setFeedback("Producto agregado al carrito.");
-        } 
-        
-        else {
+        } else {
           if (accion && accion.error) {
             setError(accion.error);
             setFeedback("");
@@ -194,7 +152,6 @@ export default function VoiceCommandButton({ variant = 'default',productoId=null
             setFeedback("");
           }
         }
-
       } catch (e) {
         if (e.message && (e.message.includes("Comando no reconocido") || e.message.includes("Servicio NLP"))) {
           setError(e.message);
@@ -227,32 +184,6 @@ export default function VoiceCommandButton({ variant = 'default',productoId=null
     };
   };
 
-
-
-  const agregarAlCarritoPorVoz = async (cantidad) => {
-    if (!productoId) {
-      console.error("Se intentó agregar al carrito, pero no hay un id producto.");
-      setError("Comando no aplicable (debes estar en la página de un producto).");
-      return;
-    }
-    
-    setFeedback(`Agregando ${cantidad} al carrito...`);
-    try {
-      await api.post('/api/ventas/carrito/agregar-producto/', {
-        producto_id: productoId,
-        cantidad: cantidad
-      });
-      setFeedback(`¡Producto agregado al carrito!`);
-    } catch (error) {
-      setError('Error al agregar al carrito.'); 
-      console.error(error);
-    }
-  };
-
-  
-
-
-
   if (!SpeechRecognition) {
     return (
       <div className="flex items-center gap-2 p-3 bg-yellow-50 border border-yellow-200 rounded-lg">
@@ -264,139 +195,7 @@ export default function VoiceCommandButton({ variant = 'default',productoId=null
     );
   }
 
-  if (variant === 'fab') {
-    return (
-      <div className="w-16 h-16 relative">
-        <button
-          onClick={handleVoiceCommand}
-          className={`w-16 h-16 rounded-full flex items-center justify-center transition-all duration-300
-            ${isListening
-              ? 'bg-red-500 hover:bg-red-600 text-white shadow-lg shadow-red-300 scale-110'
-              : 'bg-blue-600 hover:bg-blue-700 text-white shadow-lg shadow-blue-300'
-            }`}
-          aria-label={isListening ? "Detener reconocimiento" : "Iniciar comando de voz"}
-        >
-          {isListening ? (
-            <Loader2 size={24} className="animate-spin" />
-          ) : (
-            <MicVocal size={24} />
-          )}
-        </button>
-        <div className={`absolute bottom-full mb-2 w-72 left-1/2 -translate-x-1/2 bg-white rounded-lg `}>
-          {feedback && !error && (
-            <p className="text-sm text-gray-700 bg-green-500 p-3 rounded-lg shadow-lg text-center">{feedback}</p>
-          )}
-          {error && (
-            <p className="text-sm text-red-600 bg-red-50 p-3 rounded-lg shadow-lg text-center font-medium">{error}</p>
-          )}
-        
-        {!isListening && (
-          <form 
-            onSubmit={(e) => {
-              e.preventDefault();
-              handleRealizarCompraPrompt(EstadoDeTexto);
-            }}
-            className="mt-2" 
-          >
-            <label
-              htmlFor="prompt-texto-fab" 
-              className="block text-sm font-semibold text-gray-700 mb-2 sr-only" 
-            >
-              Ingresa un prompt escrito
-            </label>
-            
-            <div className="relative flex items-center">
-              <textarea
-                id="prompt-texto-fab"
-                name="prompt"
-                rows="2"  
-                className="w-full p-3 pr-12 border border-gray-300 rounded-xl shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
-                placeholder="Ejemplo: comprar lavadora samsung..."
-                value={EstadoDeTexto}
-                onChange={(e) => setEstadoDeTexto(e.target.value)}
-              />
-              <button
-                type="submit" 
-                className="absolute right-2 bottom-2 p-2 text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors"
-                aria-label="Enviar prompt escrito"
-              >
-                <Send size={18} />
-              </button>
-            </div>
-          </form>
-        )}
-        </div>
-      </div>
-    );
-  }
-
-  if (variant === 'comprar') {
-    return (
-      <div className="w-16 h-16 relative">
-        <button
-          onClick={handleVoiceCommand}
-          className={`w-16 h-16 rounded-full flex items-center justify-center transition-all duration-300
-            ${isListening
-              ? 'bg-red-500 hover:bg-red-600 text-white shadow-lg shadow-red-300 scale-110'
-              : 'bg-green-600 hover:bg-green-700 text-white shadow-lg shadow-blue-300'
-            }`}
-          aria-label={isListening ? "Detener reconocimiento" : "Iniciar comando de voz"}
-        >
-          {isListening ? (
-            <Loader2 size={24} className="animate-spin" />
-          ) : (
-            <MicVocal size={24} />
-          )}
-        </button>
-        <div className={`absolute bottom-full mb-2 w-72 left-1/2 -translate-x-1/2 bg-white rounded-lg `}>
-          {feedback && !error && (
-            <p className="text-sm text-gray-700 bg-green-500 p-3 rounded-lg shadow-lg text-center">{feedback}</p>
-          )}
-          {error && (
-            <p className="text-sm text-red-600 bg-red-50 p-3 rounded-lg shadow-lg text-center font-medium">{error}</p>
-          )}
-        
-        {!isListening && (
-          <form 
-            onSubmit={(e) => {
-              e.preventDefault();
-              handleGenerarReportePorPrompt(tuEstadoDeTexto);
-            }}
-            className="mt-2" 
-          >
-            <label
-              htmlFor="prompt-texto-fab" 
-              className="block text-sm font-semibold text-gray-700 mb-2 sr-only" 
-            >
-              Ingresa un prompt escrito
-            </label>
-            
-            <div className="relative flex items-center">
-              <textarea
-                id="prompt-texto-fab"
-                name="prompt"
-                rows="2"  
-                className="w-full p-3 pr-12 border border-gray-300 rounded-xl shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
-                placeholder="Ejemplo: agregar 2 al carrito..."
-                value={tuEstadoDeTexto}
-                onChange={(e) => setTuEstadoDeTexto(e.target.value)}
-              />
-              <button
-                type="submit" 
-                className="absolute right-2 bottom-2 p-2 text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors"
-                aria-label="Enviar prompt escrito"
-              >
-                <Send size={18} />
-              </button>
-            </div>
-          </form>
-        )}
-        </div>
-      </div>
-    );
-  }
-
-  //Estilo default para la pagina de reportes
+  // Estilo default para la página de reportes
   return (
     <div className="w-full">
       <button

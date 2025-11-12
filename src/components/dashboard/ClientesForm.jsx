@@ -71,7 +71,7 @@ export default function ClientesForm({
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100">
-      <div className="container mx-auto px-4 py-8">
+      <div className="container mx-auto px-2 sm:px-4 py-4 sm:py-8">
         {/* Breadcrumb */}
         <div className="mb-6">
           <button
@@ -111,7 +111,7 @@ export default function ClientesForm({
 
         {/* Formulario */}
         <form onSubmit={handleSubmit} className="bg-white rounded-2xl border-2 border-gray-200 shadow-xl overflow-hidden">
-          <div className="p-8 md:p-10">
+          <div className="p-4 sm:p-8 md:p-10">
             <div className="grid grid-cols-1 xl:grid-cols-2 gap-10">
               {/* Información Personal */}
               <div className="space-y-6">
@@ -280,7 +280,7 @@ export default function ClientesForm({
             </div>
           </div>
           {/* Footer */}
-          <div className="bg-gradient-to-r from-gray-50 to-gray-100 px-8 md:px-10 py-6 border-t-2 border-gray-200 flex flex-col sm:flex-row justify-end gap-4">
+          <div className="bg-gradient-to-r from-gray-50 to-gray-100 px-3 sm:px-8 md:px-10 py-4 sm:py-6 border-t-2 border-gray-200 flex flex-col sm:flex-row justify-end gap-4">
             <button
               type="button"
               onClick={onCancel}

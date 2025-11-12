@@ -92,7 +92,7 @@ export default function ProductoEditPage() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-green-50 to-cyan-100">
-        <div className="container mx-auto py-8 px-4">
+        <div className="container mx-auto py-4 px-2 sm:py-8 sm:px-4">
             <div className="bg-white rounded-2xl border-2 border-gray-200 shadow-xl mb-8 overflow-hidden">
                 <div className="bg-gradient-to-r from-purple-600 to-blue-600 px-8 py-6 text-white">
                     <h1 className="text-3xl md:text-4xl font-bold">Editar Producto</h1>

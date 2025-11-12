@@ -2,7 +2,6 @@ import React, { useState, useEffect } from "react";
 import { api } from "../../../services/apiClient.js";
 import { useNavigate } from "react-router-dom";
 import ProductoCard from "../../../components/ecommerce/ProductoCard";
-import VoiceCommandButton from "../../../pages/dashboard/Reportes/reconocimieto_voz.jsx"
 
 export default function CatalogoProductos() {
   const [catalogo, setCatalogo] = useState([]);
@@ -15,7 +14,8 @@ export default function CatalogoProductos() {
     setLoading(true);
     setError(null);
 
-    api.get("/api/catalogo/")
+    api
+      .get("/api/catalogo/")
       .then((data) => {
         setCatalogo(Array.isArray(data) ? data : []);
       })
@@ -46,7 +46,9 @@ export default function CatalogoProductos() {
     return (
       <div className="flex items-center justify-center p-8">
         <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-500"></div>
-        <span className="ml-3 text-gray-600 dark:text-gray-300">Cargando Catálogo...</span>
+        <span className="ml-3 text-gray-600 dark:text-gray-300">
+          Cargando Catálogo...
+        </span>
       </div>
     );
   }
@@ -90,7 +92,9 @@ export default function CatalogoProductos() {
               <p className="text-gray-500 mb-4">{cat.descripcion}</p>
             )}
             {cat.productos.length === 0 ? (
-              <div className="text-gray-500 italic mb-8">No hay productos en esta categoría.</div>
+              <div className="text-gray-500 italic mb-8">
+                No hay productos en esta categoría.
+              </div>
             ) : (
               <div
                 className="
@@ -104,11 +108,16 @@ export default function CatalogoProductos() {
                 {cat.productos.map((producto) => {
                   // Array de imágenes (principal + adicionales, sin duplicar)
                   const imagenes = [
-                    ...(producto.url_imagen_principal ? [producto.url_imagen_principal] : []),
-                    ...(producto.imagenes ? producto.imagenes
-                      .map(img => img.url)
-                      .filter(url => url !== producto.url_imagen_principal)
-                      : [])
+                    ...(producto.url_imagen_principal
+                      ? [producto.url_imagen_principal]
+                      : []),
+                    ...(producto.imagenes
+                      ? producto.imagenes
+                          .map((img) => img.url)
+                          .filter(
+                            (url) => url !== producto.url_imagen_principal
+                          )
+                      : []),
                   ];
                   const totalImgs = imagenes.length;
                   const imgIndex = imgIndexes[producto.id] || 0;
@@ -119,7 +128,9 @@ export default function CatalogoProductos() {
                       producto={producto}
                       imgIndex={imgIndex}
                       totalImgs={totalImgs}
-                      onImgChange={(dir) => handleImgChange(producto.id, totalImgs, dir)}
+                      onImgChange={(dir) =>
+                        handleImgChange(producto.id, totalImgs, dir)
+                      }
                       onVerProducto={() => handleVerProducto(producto.id)}
                     />
                   );
@@ -129,16 +140,6 @@ export default function CatalogoProductos() {
           </section>
         ))}
       </div>
-      
-      <div className="fixed bottom-6 right-6 z-50 flex flex-col items-center gap-2">        
-          <VoiceCommandButton
-            variant='fab'
-        />
-        <span className="px-3 py-1.5 bg-white text-gray-700 text-xs font-semibold rounded-lg shadow-lg border border-gray-200 hidden sm:block">          
-          Usa comandos de voz para buscar productos
-        </span>
-      </div>
     </div>
   );
 }
-

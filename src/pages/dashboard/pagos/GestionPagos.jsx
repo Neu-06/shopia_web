@@ -73,9 +73,9 @@ export default function MetodosPagoIndexPage() {
   }));
 
   return (
-    <div className="space-y-8 p-8 bg-gray-50 min-h-screen">
+    <div className="space-y-6 p-0 bg-gray-50 min-h-screen">
       {error && (
-        <div className="px-4 py-3 rounded border border-red-200 bg-red-50 text-red-700 text-sm">
+        <div className="px-2 sm:px-4 py-2 sm:py-3 rounded border border-red-200 bg-red-50 text-red-700 text-sm">
           <p className="font-bold">Ha ocurrido un error:</p>
           <p>{error}</p>
         </div>

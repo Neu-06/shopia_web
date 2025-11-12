@@ -44,7 +44,7 @@ export default function ProductoForm({
   loading = false,
   submitText = "Crear Producto",
 }) {
-  const editMode = !!initialProducto;
+  // const editMode = !!initialProducto;
   const [form, setForm] = useState({
     nombre: "",
     marca: "",
@@ -234,7 +234,7 @@ export default function ProductoForm({
 
   return (
     <div className="bg-white rounded-2xl border-2 border-gray-200 shadow-xl overflow-hidden">
-      <div className="p-8 md:p-10">
+      <div className="p-4 sm:p-8 md:p-10">
         <form id={formId} onSubmit={handleSubmit} noValidate>
           <div className="grid grid-cols-1 xl:grid-cols-2 gap-x-10 gap-y-8">
             <div className="space-y-6">
@@ -475,7 +475,7 @@ export default function ProductoForm({
           </div>
         </form>
       </div>
-      <div className="bg-gray-50 px-8 md:px-10 py-6 border-t-2 border-gray-200 flex justify-end gap-4">
+      <div className="bg-gray-50 px-3 sm:px-8 md:px-10 py-4 sm:py-6 border-t-2 border-gray-200 flex justify-end gap-4">
         <button
           type="button"
           onClick={onCancel}

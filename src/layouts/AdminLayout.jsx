@@ -231,7 +231,7 @@ export default function AdminLayout() {
 
         {/* Área de contenido */}
         <main className="flex-1 flex flex-col w-full bg-gray-50">
-          <div className="w-full mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-6 flex flex-col gap-6">
+          <div className="w-full mx-auto max-w-7xl px-2 sm:px-6 lg:px-8 py-6 flex flex-col gap-6">
             {/* Breadcrumb y info usuario */}
             {user && (
               <div className="flex flex-wrap items-center justify-between gap-4">

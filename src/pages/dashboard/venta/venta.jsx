@@ -6,20 +6,25 @@ export default function VentaLogPage() {
   const [loading, setLoading] = useState(false);
   const [list, setList] = useState([]);
   const [error, setError] = useState("");
+  const [page, setPage] = useState(1);
+  const [total, setTotal] = useState(0);
 
-  function cargar() {
+  function cargar(pagina = 1) {
     setLoading(true);
     setError("");
     api
-      .get("/api/ventas/ventas/")
-      .then((d) => setList(Array.isArray(d.results) ? d.results : d))
+      .get(`/api/ventas/ventas/?page=${pagina}`)
+      .then((d) => {
+        setList(Array.isArray(d.results) ? d.results : d);
+        setTotal(d.count || 0);
+      })
       .catch((e) => setError(e.message))
       .finally(() => setLoading(false));
   }
 
   useEffect(() => {
-    cargar();
-  }, []);
+    cargar(page);
+  }, [page]);
 
   const rows = list.map((v) => ({
     id: v.id,
@@ -46,6 +51,9 @@ export default function VentaLogPage() {
     }
   }
 
+  // Paginador simple
+  const totalPages = Math.ceil(total / 25);
+
   return (
     <div className="space-y-8">
       {error && (
@@ -55,7 +63,7 @@ export default function VentaLogPage() {
       )}
 
       <SmartTable
-        titulo="Log de Ventas"
+        titulo="Historial de Ventas"
         data={rows}
         loading={loading}
         columns={[
@@ -72,6 +80,27 @@ export default function VentaLogPage() {
         onDelete={null}
         hideActions={true}
       />
+
+      {/* Paginador */}
+      {totalPages > 1 && (
+        <div className="flex justify-center gap-2 pb-6">
+          <button
+            className="px-3 py-1 rounded bg-gray-200"
+            disabled={page === 1}
+            onClick={() => setPage(page - 1)}
+          >
+            Anterior
+          </button>
+          <span className="px-2 py-1">{page} / {totalPages}</span>
+          <button
+            className="px-3 py-1 rounded bg-gray-200"
+            disabled={page === totalPages}
+            onClick={() => setPage(page + 1)}
+          >
+            Siguiente
+          </button>
+        </div>
+      )}
     </div>
   );
 }

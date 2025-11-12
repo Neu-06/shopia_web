@@ -36,7 +36,7 @@ export default function TopProductos({ productos = [] }) {
                   {getMedalla(prod.ranking)}
                 </span>
                 <div className="flex-1 min-w-0">
-                  <h4 className="font-semibold text-gray-800 truncate">
+                  <h4 className="font-semibold text-gray-800 break-words">
                     {prod.producto_detalle?.nombre || "Producto"}
                   </h4>
                   <p className="text-sm text-gray-500">

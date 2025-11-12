@@ -1,9 +1,8 @@
 import React, { useState, useEffect } from "react";
 import { api } from "../../../services/apiClient";
 import { useNavigate, useParams } from "react-router-dom";
-import { useAuth } from "../../../hooks/useAuth"; 
+import { useAuth } from "../../../hooks/useAuth";
 import ConfirmDialog from "../../../components/ui/dialogo";
-import VoiceCommandButton from "../../dashboard/Reportes/reconocimieto_voz";
 
 export default function ProductoDetallePage() {
   const [producto, setProducto] = useState(null);
@@ -14,7 +13,7 @@ export default function ProductoDetallePage() {
   const [showDialog, setShowDialog] = useState(false);
   const [agregandoCarrito, setAgregandoCarrito] = useState(false);
   const navigate = useNavigate();
-  const { id } = useParams(); 
+  const { id } = useParams();
 
   const { isAuthenticated, isClient } = useAuth();
 
@@ -22,7 +21,8 @@ export default function ProductoDetallePage() {
     setLoading(true);
     setError(null);
 
-    api.get(`/api/productos/${id}/`)
+    api
+      .get(`/api/productos/${id}/`)
       .then((data) => {
         setProducto(data);
         setImgIndex(0);
@@ -33,13 +33,15 @@ export default function ProductoDetallePage() {
       .finally(() => {
         setLoading(false);
       });
-  }, [id]); 
+  }, [id]);
 
   if (loading) {
     return (
       <div className="flex items-center justify-center p-8">
         <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-500"></div>
-        <span className="ml-3 text-gray-600 dark:text-gray-300">Cargando producto...</span>
+        <span className="ml-3 text-gray-600 dark:text-gray-300">
+          Cargando producto...
+        </span>
       </div>
     );
   }
@@ -50,7 +52,7 @@ export default function ProductoDetallePage() {
         <p className="font-bold">Error:</p>
         <p>{error}</p>
         <button
-          onClick={() => navigate("/")} 
+          onClick={() => navigate("/")}
           className="mt-4 px-4 py-2 bg-red-600 text-white font-semibold rounded-lg shadow hover:bg-red-700 transition-colors"
         >
           Volver al catálogo
@@ -60,16 +62,21 @@ export default function ProductoDetallePage() {
   }
 
   if (!producto) {
-    return <div className="p-8 text-center text-gray-600">Producto no encontrado.</div>;
+    return (
+      <div className="p-8 text-center text-gray-600">
+        Producto no encontrado.
+      </div>
+    );
   }
 
   // Construir el array de imágenes (principal + adicionales, sin duplicar)
   const imagenes = [
     ...(producto.url_imagen_principal ? [producto.url_imagen_principal] : []),
-    ...(producto.imagenes ? producto.imagenes
-      .map(img => img.url)
-      .filter(url => url !== producto.url_imagen_principal)
-      : [])
+    ...(producto.imagenes
+      ? producto.imagenes
+          .map((img) => img.url)
+          .filter((url) => url !== producto.url_imagen_principal)
+      : []),
   ];
   const totalImgs = imagenes.length;
 
@@ -86,7 +93,7 @@ export default function ProductoDetallePage() {
       navigate("/login");
       return;
     }
-    
+
     if (!isClient()) {
       setShowDialog(true);
       return;
@@ -94,14 +101,14 @@ export default function ProductoDetallePage() {
 
     try {
       setAgregandoCarrito(true);
-      await api.post('/api/ventas/carrito/agregar-producto/', {
+      await api.post("/api/ventas/carrito/agregar-producto/", {
         producto_id: producto.id,
-        cantidad: cantidad
+        cantidad: cantidad,
       });
       setCantidad(1);
-      alert('Producto agregado al carrito');
+      alert("Producto agregado al carrito");
     } catch (error) {
-      alert('Error al agregar al carrito');
+      alert("Error al agregar al carrito");
       console.error(error);
     } finally {
       setAgregandoCarrito(false);
@@ -119,11 +126,21 @@ export default function ProductoDetallePage() {
       <div className="container mx-auto p-4 md:p-8">
         <div className="mb-6">
           <button
-            onClick={() => navigate("/")} 
+            onClick={() => navigate("/")}
             className="inline-flex items-center gap-2 text-gray-600 hover:text-gray-800 transition-colors group"
           >
-            <svg className="w-5 h-5 group-hover:-translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+            <svg
+              className="w-5 h-5 group-hover:-translate-x-1 transition-transform"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M15 19l-7-7 7-7"
+              />
             </svg>
             <span className="font-medium">Volver al catálogo</span>
           </button>
@@ -131,24 +148,38 @@ export default function ProductoDetallePage() {
 
         <div className="bg-white rounded-2xl border border-gray-200 shadow-xl overflow-hidden">
           <div className="grid grid-cols-1 lg:grid-cols-2">
-            
             {/* Carrusel de imágenes mejorado */}
             <div className="p-6 md:p-8 bg-gray-100 flex flex-col items-center">
               <div className="relative w-full max-w-md mx-auto bg-white rounded-xl p-4 shadow-sm">
                 <img
                   className="w-full h-80 md:h-96 object-contain rounded-lg"
-                  src={imagenes[imgIndex] || "https://placehold.co/600x400/e0e0e0/909090?text=Sin+Imagen"}
+                  src={
+                    imagenes[imgIndex] ||
+                    "https://placehold.co/600x400/e0e0e0/909090?text=Sin+Imagen"
+                  }
                   alt={`Imagen de ${producto.nombre}`}
                 />
                 {totalImgs > 1 && (
                   <>
                     <button
-                      onClick={() => setImgIndex((imgIndex - 1 + totalImgs) % totalImgs)}
+                      onClick={() =>
+                        setImgIndex((imgIndex - 1 + totalImgs) % totalImgs)
+                      }
                       className="absolute left-2 top-1/2 -translate-y-1/2 bg-black/60 hover:bg-black/80 text-white rounded-full p-2 shadow-lg transition-all duration-200"
                       aria-label="Anterior imagen"
                     >
-                      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+                      <svg
+                        className="w-5 h-5"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth={2}
+                          d="M15 19l-7-7 7-7"
+                        />
                       </svg>
                     </button>
                     <button
@@ -156,14 +187,24 @@ export default function ProductoDetallePage() {
                       className="absolute right-2 top-1/2 -translate-y-1/2 bg-black/60 hover:bg-black/80 text-white rounded-full p-2 shadow-lg transition-all duration-200"
                       aria-label="Siguiente imagen"
                     >
-                      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                      <svg
+                        className="w-5 h-5"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth={2}
+                          d="M9 5l7 7-7 7"
+                        />
                       </svg>
                     </button>
                   </>
                 )}
               </div>
-              
+
               {/* Miniaturas mejoradas */}
               {totalImgs > 1 && (
                 <div className="flex gap-3 mt-6 justify-center flex-wrap max-w-md">
@@ -172,15 +213,15 @@ export default function ProductoDetallePage() {
                       key={idx}
                       onClick={() => setImgIndex(idx)}
                       className={`border-2 rounded-lg overflow-hidden transition-all duration-200 ${
-                        imgIndex === idx 
-                          ? "border-blue-500 ring-2 ring-blue-200" 
+                        imgIndex === idx
+                          ? "border-blue-500 ring-2 ring-blue-200"
                           : "border-gray-200 hover:border-gray-300"
                       }`}
                     >
-                      <img 
-                        src={img} 
-                        alt="" 
-                        className="h-16 w-16 object-contain bg-white p-1" 
+                      <img
+                        src={img}
+                        alt=""
+                        className="h-16 w-16 object-contain bg-white p-1"
                       />
                     </button>
                   ))}
@@ -197,10 +238,17 @@ export default function ProductoDetallePage() {
                 {producto.nombre}
               </h1>
               <p className="text-base text-gray-600 mb-5">
-                Por: <span className="font-semibold">{producto.marca || "Sin Marca"}</span>
+                Por:{" "}
+                <span className="font-semibold">
+                  {producto.marca || "Sin Marca"}
+                </span>
               </p>
               <div className="flex items-baseline gap-3 mb-5">
-                <p className={`font-bold text-4xl ${tieneDescuento ? 'text-green-600' : 'text-gray-900'}`}>
+                <p
+                  className={`font-bold text-4xl ${
+                    tieneDescuento ? "text-green-600" : "text-gray-900"
+                  }`}
+                >
                   {precioFinalFormateado}
                 </p>
                 {tieneDescuento && (
@@ -210,22 +258,30 @@ export default function ProductoDetallePage() {
                 )}
               </div>
               <div className="mb-6">
-                <h2 className="text-lg font-semibold text-gray-800 mb-2">Descripción</h2>
+                <h2 className="text-lg font-semibold text-gray-800 mb-2">
+                  Descripción
+                </h2>
                 <p className="text-gray-700 leading-relaxed">
                   {producto.descripcion}
                 </p>
               </div>
               <div className="mt-auto space-y-4">
-                <p className={`text-lg font-semibold ${hayStock ? 'text-green-700' : 'text-red-600'}`}>
+                <p
+                  className={`text-lg font-semibold ${
+                    hayStock ? "text-green-700" : "text-red-600"
+                  }`}
+                >
                   {hayStock
                     ? `${producto.stock} unidades disponibles`
-                    : 'Producto Agotado'}
+                    : "Producto Agotado"}
                 </p>
-                
+
                 {/* Selector de cantidad */}
                 {hayStock && (
                   <div className="flex items-center gap-4 p-4 bg-gray-50 rounded-lg">
-                    <span className="text-sm font-medium text-gray-700">Cantidad:</span>
+                    <span className="text-sm font-medium text-gray-700">
+                      Cantidad:
+                    </span>
                     <div className="flex items-center gap-3">
                       <button
                         onClick={() => handleCantidadChange(cantidad - 1)}
@@ -247,7 +303,7 @@ export default function ProductoDetallePage() {
                     </div>
                   </div>
                 )}
-                
+
                 <button
                   onClick={handleAgregarCarrito}
                   disabled={!hayStock || agregandoCarrito}
@@ -260,15 +316,6 @@ export default function ProductoDetallePage() {
           </div>
         </div>
       </div>
-      <div className="fixed bottom-6 right-6 z-50 flex flex-col items-center gap-2">        
-            <VoiceCommandButton
-              variant='comprar'
-              productoId={producto.id}
-            />
-            <span className="px-3 py-1.5 bg-white text-gray-700 text-xs font-semibold rounded-lg shadow-lg border border-gray-200 hidden sm:block">          
-                Usa comandos de voz para AGREGAR AL CARRITO
-            </span>
-        </div>
 
       <ConfirmDialog
         open={showDialog}

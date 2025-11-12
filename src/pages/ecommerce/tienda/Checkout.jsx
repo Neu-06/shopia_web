@@ -39,7 +39,7 @@ export default function Checkout() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-100 to-cyan-100">
+    <div className="min-h-auto flex items-center justify-center">
       <div className="w-full max-w-lg bg-white rounded-xl shadow-lg p-8">
         <h1 className="text-3xl font-bold mb-8 text-center text-blue-700">Finalizar Compra</h1>
         <form onSubmit={handleSubmit} className="space-y-6">

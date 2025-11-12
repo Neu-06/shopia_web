@@ -36,7 +36,7 @@ export default function MetodosPagoForm({
   }
 
   return (
-    <div className="bg-white rounded-2xl border-2 border-gray-200 shadow-lg p-8 max-w-2xl mx-auto">
+    <div className="bg-white rounded-2xl border-2 border-gray-200 shadow-lg p-4 sm:p-8 max-w-2xl mx-auto">
       <h1 className="text-2xl font-bold mb-6 text-gray-800">
         {editMode ? "Editar Método de Pago" : "Crear Método de Pago"}
       </h1>
@@ -110,7 +110,7 @@ export default function MetodosPagoForm({
 
 
         
-        <div className="flex justify-end gap-4 mt-8">
+        <div className="flex justify-end gap-4 mt-4 sm:mt-8">
           <button
             type="button"
             onClick={onCancel}

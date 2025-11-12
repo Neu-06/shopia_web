@@ -2,8 +2,6 @@ import React, { useState, useEffect } from "react";
 import { api } from "../../../services/apiClient.js";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import ProductoCard from "../../../components/ecommerce/ProductoCard";
-import VoiceCommandButton from "../../../pages/dashboard/Reportes/reconocimieto_voz.jsx";
-
 
 export default function BusquedaProductosPage() {
   const [productos, setProductos] = useState([]);
@@ -12,19 +10,19 @@ export default function BusquedaProductosPage() {
   const [titulo, setTitulo] = useState("Resultados de Búsqueda");
   const [imgIndexes, setImgIndexes] = useState({});
   const navigate = useNavigate();
-  
-  const [searchParams] = useSearchParams(); 
+
+  const [searchParams] = useSearchParams();
 
   useEffect(() => {
     setLoading(true);
     setError(null);
 
     const params = new URLSearchParams(searchParams);
-    
+
     let tituloDinamico = "Resultados de Búsqueda";
-    const search = params.get('search');
-    const gte = params.get('precio__gte');
-    const lte = params.get('precio__lte');
+    const search = params.get("search");
+    const gte = params.get("precio__gte");
+    const lte = params.get("precio__lte");
 
     if (search) {
       tituloDinamico = `Búsqueda: "${search}"`;
@@ -40,9 +38,16 @@ export default function BusquedaProductosPage() {
     const apiUrl = `/api/productos/?${params.toString()}`;
     console.log("Cargando productos filtrados desde:", apiUrl);
 
-    api.get(apiUrl)
+    api
+      .get(apiUrl)
       .then((data) => {
-        setProductos(Array.isArray(data.results) ? data.results : Array.isArray(data) ? data : []);
+        setProductos(
+          Array.isArray(data.results)
+            ? data.results
+            : Array.isArray(data)
+            ? data
+            : []
+        );
       })
       .catch((e) => {
         setError("No se pudieron cargar los productos. " + e.message);
@@ -50,7 +55,6 @@ export default function BusquedaProductosPage() {
       .finally(() => {
         setLoading(false);
       });
-      
   }, [searchParams]);
 
   function handleVerProducto(prodId) {
@@ -64,7 +68,6 @@ export default function BusquedaProductosPage() {
     }));
   }
 
-  
   if (loading) {
     return (
       <div className="flex items-center justify-center p-8">
@@ -106,11 +109,14 @@ export default function BusquedaProductosPage() {
           >
             {productos.map((producto) => {
               const imagenes = [
-                ...(producto.url_imagen_principal ? [producto.url_imagen_principal] : []),
-                ...(producto.imagenes ? producto.imagenes
-                    .map(img => img.url)
-                    .filter(url => url !== producto.url_imagen_principal)
-                  : [])
+                ...(producto.url_imagen_principal
+                  ? [producto.url_imagen_principal]
+                  : []),
+                ...(producto.imagenes
+                  ? producto.imagenes
+                      .map((img) => img.url)
+                      .filter((url) => url !== producto.url_imagen_principal)
+                  : []),
               ];
               const totalImgs = imagenes.length;
               const imgIndex = imgIndexes[producto.id] || 0;
@@ -121,19 +127,15 @@ export default function BusquedaProductosPage() {
                   producto={producto}
                   imgIndex={imgIndex}
                   totalImgs={totalImgs}
-                  onImgChange={(dir) => handleImgChange(producto.id, totalImgs, dir)}
+                  onImgChange={(dir) =>
+                    handleImgChange(producto.id, totalImgs, dir)
+                  }
                   onVerProducto={() => handleVerProducto(producto.id)}
                 />
               );
             })}
           </div>
         )}
-      </div>
-
-      <div className="fixed bottom-6 right-6 z-50">
-        <VoiceCommandButton
-          variant="fab" 
-        />
       </div>
     </div>
   );

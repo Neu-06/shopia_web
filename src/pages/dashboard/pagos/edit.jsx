@@ -78,10 +78,10 @@ export default function MetodoPagoEditPage() {
   }
 
   return (
-    <div className="p-8 bg-gray-50 min-h-screen">
+    <div className="p-0 sm:p-8 bg-gray-50 min-h-screen">
       <h1 className="text-3xl font-bold mb-6 text-gray-800">Editar Método de Pago</h1>
       {error && (
-        <div className="mb-4 px-4 py-3 rounded border border-red-200 bg-red-50 text-red-700 text-sm shadow-sm">
+        <div className="mb-4 px-2 sm:px-4 py-2 sm:py-3 rounded border border-red-200 bg-red-50 text-red-700 text-sm shadow-sm">
           <p className="font-bold">Error:</p>
           <p>{error}</p>
         </div>
